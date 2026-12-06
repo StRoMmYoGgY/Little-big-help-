@@ -14,14 +14,22 @@
     "preview": "vite preview --host 0.0.0.0 --port 3000"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "vite": "^6.2.0"
   },
   "dependencies": {
     "@google/genai": "^2.31.0",
+    "@types/pg": "^8.23.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
+    "drizzle-kit": "^0.31.11",
+    "drizzle-orm": "^0.45.4",
     "express": "^5.3.0",
-    "firebase": "^13.1.0"
+    "firebase": "^13.1.0",
+    "firebase-admin": "^14.5.1",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
   }
 }

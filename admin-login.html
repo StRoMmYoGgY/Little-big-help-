@@ -397,6 +397,22 @@
         </button>
       </form>
 
+      <div style="display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #5C615D; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">
+        <span style="flex: 1; height: 1px; background: var(--hairline);"></span>
+        <span>or</span>
+        <span style="flex: 1; height: 1px; background: var(--hairline);"></span>
+      </div>
+
+      <button type="button" id="btn-google-signin" class="btn-submit-auth" style="margin-top: 0; background: var(--ivory-soft); color: var(--forest); border: 1px solid var(--hairline);">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+        </svg>
+        <span id="btn-google-text">Sign in with Google</span>
+      </button>
+
       <div class="security-guarantees">
         <div class="guarantee-item">
           <span class="guarantee-icon" aria-hidden="true">&check;</span>
@@ -408,7 +424,7 @@
         </div>
         <div class="guarantee-item">
           <span class="guarantee-icon" aria-hidden="true">&check;</span>
-          <span>Firestore persistent session &amp; rate-limit protection</span>
+          <span>Persistent session &amp; rate-limit protection</span>
         </div>
       </div>
     </div>
@@ -504,6 +520,52 @@
         }
       });
     })();
+  </script>
+  <script type="module">
+    import { signInWithGoogleAndGetToken } from './src/lib/firebase.ts';
+
+    const btnGoogle = document.getElementById('btn-google-signin');
+    const btnGoogleText = document.getElementById('btn-google-text');
+    const alertBox = document.getElementById('auth-alert');
+
+    function showGoogleAlert(msg, isError) {
+      if (!alertBox) return;
+      alertBox.textContent = msg;
+      alertBox.className = 'auth-alert-box ' + (isError ? 'error' : 'success');
+    }
+
+    if (btnGoogle) {
+      btnGoogle.addEventListener('click', async () => {
+        btnGoogle.disabled = true;
+        btnGoogleText.textContent = 'Signing in with Google...';
+        try {
+          const { idToken } = await signInWithGoogleAndGetToken();
+          const res = await fetch('/api/auth/firebase', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${idToken}`
+            },
+            credentials: 'include'
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Google Sign-In failed.');
+          }
+          if (data.token) {
+            sessionStorage.setItem('lbh_admin_token', data.token);
+          }
+          showGoogleAlert('Google identity confirmed. Launching Allora workspace...', false);
+          setTimeout(() => {
+            window.location.href = '/admin';
+          }, 250);
+        } catch (err) {
+          showGoogleAlert(err?.message || 'Unable to sign in with Google.', true);
+          btnGoogle.disabled = false;
+          btnGoogleText.textContent = 'Sign in with Google';
+        }
+      });
+    }
   </script>
 </body>
 </html>

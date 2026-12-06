@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import http from 'http';
 import express from 'express';
 import cors from 'cors';
@@ -22,6 +23,28 @@ import {
   collection,
   getDocs
 } from 'firebase/firestore';
+import { isCloudSqlConfigured } from './src/db/index.ts';
+import {
+  sqlGetCampaigns,
+  sqlUpsertCampaign,
+  sqlDeleteCampaign,
+  sqlGetInquiries,
+  sqlUpsertInquiry,
+  sqlDeleteInquiry,
+  sqlGetReviews,
+  sqlUpsertReview,
+  sqlDeleteReview,
+  sqlGetRecentWork,
+  sqlUpsertRecentWorkItem,
+  sqlGetAdminSession,
+  sqlUpsertAdminSession,
+  sqlDeleteAdminSession,
+  sqlGetReputationConfig,
+  sqlUpsertReputationConfig
+} from './src/db/repositories.ts';
+import { getOrCreateUser } from './src/db/users.ts';
+import { adminAuth } from './src/lib/firebase-admin.ts';
+import { requireAuth } from './src/middleware/auth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -291,6 +314,27 @@ try {
 }
 
 async function getStoredCampaigns() {
+  if (isCloudSqlConfigured()) {
+    try {
+      const sqlRows = await sqlGetCampaigns();
+      if (sqlRows.length > 0) {
+        writeJsonAtomic(CAMPAIGNS_FILE, sqlRows);
+        return sqlRows;
+      }
+      // Seed Cloud SQL from Firestore/local cache on first request if empty
+      const seedRows = await getFirestoreOrLocalCampaigns();
+      for (const camp of seedRows) {
+        await sqlUpsertCampaign(camp).catch(() => {});
+      }
+      return seedRows;
+    } catch (err) {
+      console.warn('[Cloud SQL] Error querying campaigns, falling back:', err.message);
+    }
+  }
+  return getFirestoreOrLocalCampaigns();
+}
+
+async function getFirestoreOrLocalCampaigns() {
   if (firestoreDb) {
     try {
       const snap = await getDocs(collection(firestoreDb, 'campaigns'));
@@ -301,7 +345,6 @@ async function getStoredCampaigns() {
         writeJsonAtomic(CAMPAIGNS_FILE, campaigns);
         return campaigns;
       } else {
-        // If Firestore is empty, seed with initial campaigns from local cache
         const localCampaigns = readJson(CAMPAIGNS_FILE) || [];
         if (localCampaigns.length > 0) {
           for (const camp of localCampaigns) {
@@ -318,7 +361,6 @@ async function getStoredCampaigns() {
 }
 
 async function persistCampaign(campaign) {
-  // 1. Update local cache
   const campaigns = readJson(CAMPAIGNS_FILE) || [];
   const idx = campaigns.findIndex(c => c.id === campaign.id);
   if (idx >= 0) {
@@ -328,7 +370,14 @@ async function persistCampaign(campaign) {
   }
   writeJsonAtomic(CAMPAIGNS_FILE, campaigns);
 
-  // 2. Persist to Firestore
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlUpsertCampaign(campaign);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to persist campaign ${campaign.id}:`, err.message);
+    }
+  }
+
   if (firestoreDb) {
     try {
       await setDoc(doc(firestoreDb, 'campaigns', campaign.id), campaign);
@@ -341,12 +390,18 @@ async function persistCampaign(campaign) {
 }
 
 async function removeStoredCampaign(campaignId) {
-  // 1. Remove from local cache
   let campaigns = readJson(CAMPAIGNS_FILE) || [];
   campaigns = campaigns.filter(c => c.id !== campaignId);
   writeJsonAtomic(CAMPAIGNS_FILE, campaigns);
 
-  // 2. Remove from Firestore
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlDeleteCampaign(campaignId);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to delete campaign ${campaignId}:`, err.message);
+    }
+  }
+
   if (firestoreDb) {
     try {
       await deleteDoc(doc(firestoreDb, 'campaigns', campaignId));
@@ -357,7 +412,7 @@ async function removeStoredCampaign(campaignId) {
   }
 }
 
-async function getStoredInquiries() {
+async function getFirestoreOrLocalInquiries() {
   if (firestoreDb) {
     try {
       const snap = await getDocs(collection(firestoreDb, 'inquiries'));
@@ -385,6 +440,26 @@ async function getStoredInquiries() {
   return local;
 }
 
+async function getStoredInquiries() {
+  if (isCloudSqlConfigured()) {
+    try {
+      const sqlRows = await sqlGetInquiries();
+      if (sqlRows.length > 0) {
+        writeJsonAtomic(INQUIRIES_FILE, sqlRows);
+        return sqlRows;
+      }
+      const seedRows = await getFirestoreOrLocalInquiries();
+      for (const inq of seedRows) {
+        await sqlUpsertInquiry(inq).catch(() => {});
+      }
+      return seedRows;
+    } catch (err) {
+      console.warn('[Cloud SQL] Error querying inquiries, falling back:', err.message);
+    }
+  }
+  return getFirestoreOrLocalInquiries();
+}
+
 async function persistInquiry(inquiry) {
   const inquiries = readJson(INQUIRIES_FILE) || [];
   const idx = inquiries.findIndex(i => i.id === inquiry.id);
@@ -394,6 +469,14 @@ async function persistInquiry(inquiry) {
     inquiries.unshift(inquiry);
   }
   writeJsonAtomic(INQUIRIES_FILE, inquiries);
+
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlUpsertInquiry(inquiry);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to persist inquiry ${inquiry.id}:`, err.message);
+    }
+  }
 
   if (firestoreDb) {
     try {
@@ -411,6 +494,14 @@ async function removeStoredInquiry(inquiryId) {
   inquiries = inquiries.filter(i => i.id !== inquiryId);
   writeJsonAtomic(INQUIRIES_FILE, inquiries);
 
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlDeleteInquiry(inquiryId);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to delete inquiry ${inquiryId}:`, err.message);
+    }
+  }
+
   if (firestoreDb) {
     try {
       await deleteDoc(doc(firestoreDb, 'inquiries', inquiryId));
@@ -421,7 +512,7 @@ async function removeStoredInquiry(inquiryId) {
   }
 }
 
-async function getStoredReviews() {
+async function getFirestoreOrLocalReviews() {
   if (firestoreDb) {
     try {
       const snap = await getDocs(collection(firestoreDb, 'customer_reviews'));
@@ -449,6 +540,26 @@ async function getStoredReviews() {
   return local;
 }
 
+async function getStoredReviews() {
+  if (isCloudSqlConfigured()) {
+    try {
+      const sqlRows = await sqlGetReviews();
+      if (sqlRows.length > 0) {
+        writeJsonAtomic(REVIEWS_FILE, sqlRows);
+        return sqlRows;
+      }
+      const seedRows = await getFirestoreOrLocalReviews();
+      for (const rev of seedRows) {
+        await sqlUpsertReview(rev).catch(() => {});
+      }
+      return seedRows;
+    } catch (err) {
+      console.warn('[Cloud SQL] Error querying reviews, falling back:', err.message);
+    }
+  }
+  return getFirestoreOrLocalReviews();
+}
+
 async function persistReview(review) {
   const reviews = readJson(REVIEWS_FILE) || [];
   const idx = reviews.findIndex(r => r.id === review.id);
@@ -458,6 +569,14 @@ async function persistReview(review) {
     reviews.unshift(review);
   }
   writeJsonAtomic(REVIEWS_FILE, reviews);
+
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlUpsertReview(review);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to persist review ${review.id}:`, err.message);
+    }
+  }
 
   if (firestoreDb) {
     try {
@@ -475,6 +594,14 @@ async function removeStoredReview(reviewId) {
   reviews = reviews.filter(r => r.id !== reviewId);
   writeJsonAtomic(REVIEWS_FILE, reviews);
 
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlDeleteReview(reviewId);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to delete review ${reviewId}:`, err.message);
+    }
+  }
+
   if (firestoreDb) {
     try {
       await deleteDoc(doc(firestoreDb, 'customer_reviews', reviewId));
@@ -485,7 +612,7 @@ async function removeStoredReview(reviewId) {
   }
 }
 
-async function getStoredRecentWork() {
+async function getFirestoreOrLocalRecentWork() {
   if (firestoreDb) {
     try {
       const snap = await getDocs(collection(firestoreDb, 'recent_work'));
@@ -513,6 +640,26 @@ async function getStoredRecentWork() {
   return local;
 }
 
+async function getStoredRecentWork() {
+  if (isCloudSqlConfigured()) {
+    try {
+      const sqlRows = await sqlGetRecentWork();
+      if (sqlRows.length > 0) {
+        writeJsonAtomic(RECENT_WORK_FILE, sqlRows);
+        return sqlRows;
+      }
+      const seedRows = await getFirestoreOrLocalRecentWork();
+      for (const item of seedRows) {
+        await sqlUpsertRecentWorkItem(item).catch(() => {});
+      }
+      return seedRows;
+    } catch (err) {
+      console.warn('[Cloud SQL] Error querying recent_work, falling back:', err.message);
+    }
+  }
+  return getFirestoreOrLocalRecentWork();
+}
+
 async function persistRecentWorkItem(item) {
   const items = readJson(RECENT_WORK_FILE) || [];
   const idx = items.findIndex(w => w.id === item.id);
@@ -523,6 +670,14 @@ async function persistRecentWorkItem(item) {
   }
   items.sort((a, b) => String(a.id).localeCompare(String(b.id)));
   writeJsonAtomic(RECENT_WORK_FILE, items);
+
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlUpsertRecentWorkItem(item);
+    } catch (err) {
+      console.error(`[Cloud SQL] Failed to persist recent_work ${item.id}:`, err.message);
+    }
+  }
 
   if (firestoreDb) {
     try {
@@ -538,6 +693,20 @@ async function persistRecentWorkItem(item) {
 async function getStoredReputationConfig() {
   const settings = readJson(SETTINGS_FILE) || {};
   let config = settings.reputationConfig || null;
+
+  if (isCloudSqlConfigured()) {
+    try {
+      const sqlConfig = await sqlGetReputationConfig();
+      if (sqlConfig) {
+        config = sqlConfig;
+        settings.reputationConfig = config;
+        writeJsonAtomic(SETTINGS_FILE, settings);
+      }
+    } catch (err) {
+      console.warn('[Cloud SQL] Notice loading reputation config:', err.message);
+    }
+  }
+
   if (!config && firestoreDb) {
     try {
       const snap = await getDoc(doc(firestoreDb, 'settings', 'reputation'));
@@ -545,6 +714,9 @@ async function getStoredReputationConfig() {
         config = snap.data();
         settings.reputationConfig = config;
         writeJsonAtomic(SETTINGS_FILE, settings);
+        if (isCloudSqlConfigured()) {
+          await sqlUpsertReputationConfig(config).catch(() => {});
+        }
       }
     } catch (err) {
       console.warn('[Firestore] Notice loading reputation config:', err.message);
@@ -568,6 +740,14 @@ async function persistReputationConfig(nextConfig) {
   const settings = readJson(SETTINGS_FILE) || {};
   settings.reputationConfig = nextConfig;
   writeJsonAtomic(SETTINGS_FILE, settings);
+
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlUpsertReputationConfig(nextConfig);
+    } catch (err) {
+      console.error('[Cloud SQL] Failed to persist reputation config:', err.message);
+    }
+  }
 
   if (firestoreDb) {
     try {
@@ -761,7 +941,28 @@ async function getActiveSessionAsync(req) {
     session = sessions[token];
   }
 
-  // 2. Check Firestore if not found locally (survives container restarts/redeployments)
+  // 2. Check Cloud SQL session store
+  if (!session && isCloudSqlConfigured()) {
+    try {
+      const sqlSess = await sqlGetAdminSession(token);
+      if (sqlSess) {
+        session = {
+          email: sqlSess.email,
+          isAdmin: sqlSess.isAdmin,
+          createdAt: Number(sqlSess.createdAt),
+          lastActiveAt: Number(sqlSess.lastActiveAt),
+          ip: sqlSess.ip,
+          userAgent: sqlSess.userAgent
+        };
+        sessions[token] = session;
+        writeJsonAtomic(SESSIONS_FILE, sessions);
+      }
+    } catch (err) {
+      console.warn('[Cloud SQL] Session recovery lookup notice:', err.message);
+    }
+  }
+
+  // 3. Check Firestore if not found locally (survives container restarts/redeployments)
   if (!session && firestoreDb) {
     try {
       const snap = await getDoc(doc(firestoreDb, 'sessions', token));
@@ -781,6 +982,9 @@ async function getActiveSessionAsync(req) {
   if (now - session.createdAt > SESSION_LIFETIME_MS) {
     delete sessions[token];
     writeJsonAtomic(SESSIONS_FILE, sessions);
+    if (isCloudSqlConfigured()) {
+      sqlDeleteAdminSession(token).catch(() => {});
+    }
     if (firestoreDb) {
       deleteDoc(doc(firestoreDb, 'sessions', token)).catch(() => {});
     }
@@ -901,7 +1105,16 @@ app.post('/api/auth/login', async (req, res) => {
   sessions[token] = sessionData;
   writeJsonAtomic(SESSIONS_FILE, sessions);
 
-  // 2. Persist session to Firestore (survives container restarts/redeployments)
+  // 2. Persist session to Cloud SQL
+  if (isCloudSqlConfigured()) {
+    try {
+      await sqlUpsertAdminSession(token, sessionData);
+    } catch (err) {
+      console.warn('[Cloud SQL] Session persist notice:', err.message);
+    }
+  }
+
+  // 3. Persist session to Firestore (survives container restarts/redeployments)
   if (firestoreDb) {
     try {
       await setDoc(doc(firestoreDb, 'sessions', token), sessionData);
@@ -910,7 +1123,7 @@ app.post('/api/auth/login', async (req, res) => {
     }
   }
 
-  // 3. Set persistent, secure 30-day httpOnly session cookie
+  // 4. Set persistent, secure 30-day httpOnly session cookie
   const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production');
   res.cookie('lbh_admin_session', token, {
     httpOnly: true,
@@ -936,6 +1149,116 @@ app.post('/api/auth/login', async (req, res) => {
       name: 'Orgho (Allora Admin)'
     }
   });
+});
+
+// Firebase Auth Google Sign-In Verification & User Synchronization
+app.post('/api/auth/firebase', async (req, res) => {
+  const authHeader = req.headers.authorization;
+  const bodyToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
+  const idToken = (authHeader && authHeader.startsWith('Bearer '))
+    ? authHeader.split('Bearer ')[1].trim()
+    : bodyToken;
+
+  if (!idToken) {
+    return res.status(401).json({ error: 'Unauthorized: Missing token' });
+  }
+
+  try {
+    const decodedToken = await adminAuth.verifyIdToken(idToken);
+    const email = (decodedToken.email || '').trim().toLowerCase();
+    const isAdmin = isAuthorizedAdminEmail(email);
+
+    if (isCloudSqlConfigured() && decodedToken.uid) {
+      await getOrCreateUser(
+        decodedToken.uid,
+        email,
+        decodedToken.name || null,
+        isAdmin ? 'admin' : 'customer'
+      );
+    }
+
+    if (!isAdmin) {
+      return res.status(403).json({
+        error: `Access denied. ${email || 'This account'} is not authorized to access the administrator workspace.`
+      });
+    }
+
+    const clientIp = req.ip || req.connection?.remoteAddress || 'unknown';
+    const token = 'lbh_' + crypto.randomBytes(32).toString('hex');
+    const sessions = readJson(SESSIONS_FILE) || {};
+    const sessionData = {
+      email,
+      isAdmin: true,
+      createdAt: Date.now(),
+      lastActiveAt: Date.now(),
+      ip: clientIp,
+      userAgent: req.headers['user-agent'] || 'unknown'
+    };
+
+    sessions[token] = sessionData;
+    writeJsonAtomic(SESSIONS_FILE, sessions);
+
+    if (isCloudSqlConfigured()) {
+      await sqlUpsertAdminSession(token, sessionData).catch((err) => {
+        console.warn('[Cloud SQL] Session persist notice:', err.message);
+      });
+    }
+
+    if (firestoreDb) {
+      await setDoc(doc(firestoreDb, 'sessions', token), sessionData).catch((err) => {
+        console.warn('[Firestore] Session persist notice:', err.message);
+      });
+    }
+
+    const isHttps = Boolean(req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production');
+    res.cookie('lbh_admin_session', token, {
+      httpOnly: true,
+      secure: isHttps,
+      sameSite: isHttps ? 'none' : 'lax',
+      maxAge: SESSION_LIFETIME_MS,
+      expires: new Date(Date.now() + SESSION_LIFETIME_MS),
+      path: '/'
+    });
+
+    return res.json({
+      success: true,
+      redirect: '/admin',
+      token,
+      user: {
+        uid: decodedToken.uid,
+        email,
+        role: 'Administrator',
+        name: decodedToken.name || 'Orgho (Allora Admin)'
+      }
+    });
+  } catch (error) {
+    console.error('Error verifying Firebase ID token:', error);
+    return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+  }
+});
+
+// Authenticated Firebase user profile endpoint synced with Cloud SQL
+app.get('/api/user/me', requireAuth, async (req, res) => {
+  try {
+    const email = (req.user?.email || '').trim().toLowerCase();
+    const uid = req.user?.uid || '';
+    const userRecord = isCloudSqlConfigured() && uid
+      ? await getOrCreateUser(uid, email, req.user?.name || null, isAuthorizedAdminEmail(email) ? 'admin' : 'customer')
+      : null;
+
+    return res.json({
+      authenticated: true,
+      user: {
+        uid,
+        email,
+        name: req.user?.name || userRecord?.displayName || 'Allora User',
+        role: userRecord?.role || (isAuthorizedAdminEmail(email) ? 'admin' : 'customer')
+      }
+    });
+  } catch (error) {
+    console.error('Failed to sync authenticated user:', error);
+    return res.status(500).json({ error: error.message || 'Failed to load user profile.' });
+  }
 });
 
 app.get('/api/auth/me', async (req, res) => {
@@ -966,6 +1289,10 @@ app.post('/api/auth/logout', async (req, res) => {
     const sessions = readJson(SESSIONS_FILE) || {};
     delete sessions[token];
     writeJsonAtomic(SESSIONS_FILE, sessions);
+
+    if (isCloudSqlConfigured()) {
+      await sqlDeleteAdminSession(token).catch(() => {});
+    }
 
     if (firestoreDb) {
       try {
@@ -3055,15 +3382,6 @@ async function startServer() {
 
   httpServer.listen(PORT, HOST, () => {
     console.log(`Allora Server running at http://${HOST}:${PORT}`);
-
-    // Asynchronously verify and sync persistent cloud storage in background without blocking server listen
-    Promise.all([getStoredCampaigns(), getStoredInquiries(), getStoredReviews(), getStoredRecentWork()])
-      .then(([initialCampaigns, initialInquiries, initialReviews, initialWork]) => {
-        console.log(`[Storage] Verified persistent cloud storage: ${initialCampaigns.length} campaigns, ${initialInquiries.length} inquiries, ${initialReviews.length} reviews, ${initialWork.length} portfolio entries.`);
-      })
-      .catch(err => {
-        console.warn('[Storage] Startup storage sync notice:', err.message);
-      });
   });
 }
 

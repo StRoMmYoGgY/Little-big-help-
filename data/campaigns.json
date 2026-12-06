@@ -1,32 +1,15 @@
 [
   {
-    "approval": {
-      "approved": false,
-      "approvedBy": null,
-      "approvedAt": null
-    },
-    "targetAudience": "Local Shop Owners, Doctors, Consultants & Entrepreneurs",
-    "updatedAt": "2026-10-27T04:29:53.259Z",
-    "bodyCopy": "Little Big Help now builds clean, modern, and lightning-fast websites tailored for Sylhet businesses and service providers.\n\n• Mobile-optimized and responsive\n• Direct WhatsApp chat integration for instant customer inquiries\n• Fast delivery with transparent pricing\n• Optional monthly maintenance & updates\n\nLet's build a website you are proud to share.",
-    "serviceCategory": "Website Design & Development",
-    "scheduledFor": null,
+    "id": "camp-web-dev",
     "title": "New Service: Website Design for Small Businesses",
-    "platforms": [
-      "facebook",
-      "instagram"
-    ],
-    "headline": "Give Your Business a Professional Website",
+    "serviceCategory": "Website Design & Development",
+    "targetAudience": "Local Shop Owners, Doctors, Consultants & Entrepreneurs",
     "goal": "Lead Generation",
-    "publishedAt": null,
-    "graphicData": {
-      "textColor": "#FFFFFF",
-      "subhead": "Built fast. Designed for results. Easy maintenance.",
-      "accentColor": "#28A745",
-      "headline": "Modern Websites for Sylhet Businesses",
-      "badgeText": "New Service Launch",
-      "bannerType": "web_launch",
-      "bgColor": "#1E293B"
-    },
+    "aspectRatio": "1:1",
+    "headline": "Give Your Business a Professional Website",
+    "hook": "Stop losing customers to outdated pages or broken contact forms.",
+    "bodyCopy": "Little Big Help now builds clean, modern, and lightning-fast websites tailored for Sylhet businesses and service providers.\n\n• Mobile-optimized and responsive\n• Direct WhatsApp chat integration for instant customer inquiries\n• Fast delivery with transparent pricing\n• Optional monthly maintenance & updates\n\nLet's build a website you are proud to share.",
+    "callToAction": "Chat on WhatsApp: +880 1865-383565 to discuss your website project.",
     "hashtags": [
       "#WebsiteDesignSylhet",
       "#LittleBigHelp",
@@ -34,19 +17,43 @@
       "#SylhetBusiness",
       "#GrowOnline"
     ],
-    "aspectRatio": "1:1",
-    "createdAt": "2026-10-27T04:29:53.259Z",
-    "id": "camp-web-dev",
+    "graphicData": {
+      "bgColor": "#1E293B",
+      "subhead": "Built fast. Designed for results. Easy maintenance.",
+      "headline": "Modern Websites for Sylhet Businesses",
+      "badgeText": "New Service Launch",
+      "textColor": "#FFFFFF",
+      "bannerType": "web_launch",
+      "accentColor": "#28A745"
+    },
+    "customGraphicImage": null,
     "status": "draft",
-    "hook": "Stop losing customers to outdated pages or broken contact forms.",
+    "approval": {
+      "approved": false,
+      "approvedAt": null,
+      "approvedBy": null
+    },
+    "platforms": [
+      "facebook",
+      "instagram"
+    ],
+    "scheduledFor": null,
+    "publishedAt": null,
     "metaPublishResult": null,
-    "callToAction": "Chat on WhatsApp: +880 1865-383565 to discuss your website project."
+    "createdAt": "2026-10-27T04:29:53.259Z",
+    "updatedAt": "2026-10-27T04:29:53.259Z"
   },
   {
-    "callToAction": "Message us on WhatsApp to discuss your task today!",
+    "id": "camp-welcome-sylhet",
     "title": "Sylhet Local Errands & Assistance Campaign",
+    "serviceCategory": "Local Assistance",
+    "targetAudience": "Sylhet Residents & Expatriate Families",
+    "goal": "Brand Awareness & WhatsApp Inquiries",
+    "aspectRatio": "1:1",
+    "headline": "Need something taken care of in Sylhet?",
     "hook": "From hospital visits to grocery pickups and bill payments, we have got you covered.",
-    "updatedAt": "2026-10-27T04:30:38.809Z",
+    "bodyCopy": "Life gets busy, but you don't have to handle everything alone. Little Big Help provides trustworthy, verified local hands right across Sylhet. Whether you are living locally or taking care of family from abroad, tell us what you need.\n\n✓ Transparent pricing\n✓ Real-time task updates on WhatsApp\n✓ Fast and dependable assistance",
+    "callToAction": "Message us on WhatsApp to discuss your task today!",
     "hashtags": [
       "#Sylhet",
       "#LittleBigHelp",
@@ -54,35 +61,30 @@
       "#LocalHelp",
       "#SmallTasksBigRelief"
     ],
+    "graphicData": {
+      "bgColor": "#2C3E50",
+      "subhead": "Errands • Pickups • Local Support",
+      "headline": "Your Reliable Hands in Sylhet",
+      "badgeText": "Verified Local Service",
+      "textColor": "#FFFFFF",
+      "bannerType": "services_highlight",
+      "accentColor": "#F26A5A"
+    },
+    "customGraphicImage": null,
+    "status": "draft",
+    "approval": {
+      "approved": false,
+      "approvedAt": null,
+      "approvedBy": null
+    },
     "platforms": [
       "facebook",
       "instagram"
     ],
-    "id": "camp-welcome-sylhet",
-    "goal": "Brand Awareness & WhatsApp Inquiries",
-    "createdAt": "2026-10-27T04:29:53.259Z",
-    "metaPublishResult": null,
-    "headline": "Need something taken care of in Sylhet?",
-    "status": "draft",
-    "serviceCategory": "Local Assistance",
-    "aspectRatio": "1:1",
     "scheduledFor": null,
-    "graphicData": {
-      "bannerType": "services_highlight",
-      "badgeText": "Verified Local Service",
-      "subhead": "Errands • Pickups • Local Support",
-      "bgColor": "#2C3E50",
-      "headline": "Your Reliable Hands in Sylhet",
-      "accentColor": "#F26A5A",
-      "textColor": "#FFFFFF"
-    },
-    "targetAudience": "Sylhet Residents & Expatriate Families",
-    "bodyCopy": "Life gets busy, but you don't have to handle everything alone. Little Big Help provides trustworthy, verified local hands right across Sylhet. Whether you are living locally or taking care of family from abroad, tell us what you need.\n\n✓ Transparent pricing\n✓ Real-time task updates on WhatsApp\n✓ Fast and dependable assistance",
     "publishedAt": null,
-    "approval": {
-      "approved": false,
-      "approvedBy": null,
-      "approvedAt": null
-    }
+    "metaPublishResult": null,
+    "createdAt": "2026-10-27T04:29:53.259Z",
+    "updatedAt": "2026-10-27T04:30:38.809Z"
   }
 ]
