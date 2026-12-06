@@ -1,4 +1,4 @@
-// ALLORA - Concierge Operations & AI Marketing Dashboard
+// Allora - Concierge Operations & AI Marketing Dashboard
 // Client controller for private administrator workspace
 
 import alloraEmblemUrl from './assets/images/allora-emblem.svg';
@@ -11,8 +11,13 @@ try {
 let currentAdminUser = null;
 let allCampaigns = [];
 let allInquiries = [];
+let allReviews = [];
+let recentWorkItems = [];
+let reputationConfig = null;
+let officialBrandAssets = null;
 let activeCampaign = null;
 let activeInquiry = null;
+let activeReview = null;
 let metaSettings = null;
 let customImageObj = null;
 
@@ -165,7 +170,7 @@ if (loginForm) {
       currentAdminUser = data.user;
       showAdminApp();
       loadInitialData();
-      showAlert('Welcome back. You are securely signed in to the ALLORA workspace.', 'success');
+      showAlert('Welcome back. You are securely signed in to the Allora workspace.', 'success');
     } catch (err) {
       loginError.textContent = err.message;
       loginError.classList.remove('hidden');
@@ -183,12 +188,14 @@ const tabButtons = document.querySelectorAll('.nav-btn');
 const tabPanes = document.querySelectorAll('.tab-pane');
 
 const TAB_TITLES = {
-  'tab-overview': { title: 'Workspace Overview', crumb: 'ALLORA / Overview' },
-  'tab-inquiries': { title: 'Customer Inquiries', crumb: 'ALLORA / Customer Inquiries' },
-  'tab-create': { title: 'AI Campaign Generator', crumb: 'ALLORA / AI Creator' },
-  'tab-campaigns': { title: 'Campaigns & Drafts', crumb: 'ALLORA / Campaigns' },
-  'tab-editor': { title: 'Campaign Editor & Approval', crumb: 'ALLORA / Editor & Social Mockups' },
-  'tab-social-accounts': { title: 'Social & Settings', crumb: 'ALLORA / Meta & Configuration' }
+  'tab-overview': { title: 'Workspace Overview', crumb: 'Allora / Overview' },
+  'tab-inquiries': { title: 'Customer Inquiries', crumb: 'Allora / Customer Inquiries' },
+  'tab-reviews': { title: 'Customer Reviews', crumb: 'Allora / Reviews Moderation' },
+  'tab-reputation': { title: 'Portfolio & Reputation', crumb: 'Allora / Brand, Recent Work & External Reviews' },
+  'tab-create': { title: 'AI Campaign Generator', crumb: 'Allora / AI Creator' },
+  'tab-campaigns': { title: 'Campaigns & Drafts', crumb: 'Allora / Campaigns' },
+  'tab-editor': { title: 'Campaign Editor & Approval', crumb: 'Allora / Editor & Social Mockups' },
+  'tab-social-accounts': { title: 'Social & Settings', crumb: 'Allora / Meta & Configuration' }
 };
 
 function switchTab(tabId) {
@@ -244,7 +251,11 @@ async function loadInitialData() {
   await Promise.all([
     fetchCampaigns(),
     fetchInquiries(),
-    fetchMetaSettings()
+    fetchMetaSettings(),
+    fetchReviews(),
+    fetchRecentWorkAdmin(),
+    fetchReputationConfig(),
+    fetchBrandAssetsAdmin()
   ]);
 }
 
@@ -286,7 +297,7 @@ function renderOverviewInquiries() {
   tbody.innerHTML = '';
 
   if (allInquiries.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No customer inquiries submitted yet. Requests submitted on the ALLORA website appear here automatically.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No customer inquiries submitted yet. Requests submitted on the Allora website appear here automatically.</td></tr>';
     return;
   }
 
@@ -430,7 +441,7 @@ function openInquiryModal(id) {
 
   const digits = (inquiry.whatsappNumber || '').replace(/[^\d]/g, '');
   const waTarget = digits.length >= 7 ? digits : '8801865383565';
-  const replyGreeting = `Hello ${inquiry.customerName}, thank you for reaching out to ALLORA regarding ${inquiry.serviceCategory}. We have reviewed your request and would love to confirm details and pricing with you.`;
+  const replyGreeting = `Hello ${inquiry.customerName}, thank you for reaching out to Allora regarding ${inquiry.serviceCategory}. We have reviewed your request and would love to confirm details and pricing with you.`;
   waBtn.href = `https://wa.me/${waTarget}?text=${encodeURIComponent(replyGreeting)}`;
 
   modal.classList.remove('hidden');
@@ -485,6 +496,481 @@ document.getElementById('btn-delete-inquiry')?.addEventListener('click', async (
     await fetchInquiries();
   } catch (err) {
     showAlert('Error deleting inquiry: ' + err.message, 'danger');
+  }
+});
+
+// ----------------- OFFICIAL BRAND ASSETS CONTROLLER -----------------
+function applyOfficialBrandAssetsToAdmin(assets) {
+  if (!assets) return;
+  officialBrandAssets = assets;
+  const logoUploaded = Boolean(assets.logo?.uploaded);
+  const logoUrl = logoUploaded ? (assets.logo.webpUrl || assets.logo.fallbackUrl) : alloraEmblemUrl;
+  const bustUrl = logoUploaded ? `${logoUrl}?v=${Date.now()}` : logoUrl;
+
+  document.querySelectorAll('img[data-brand-asset="logo"]').forEach((img) => {
+    img.src = bustUrl;
+  });
+
+  const fav = document.getElementById('site-favicon');
+  if (fav && logoUploaded) {
+    const favUrl = assets.logo.fallbackUrl || assets.logo.webpUrl;
+    if (favUrl) {
+      fav.href = `${favUrl}?v=${Date.now()}`;
+      fav.removeAttribute('type');
+    }
+  }
+
+  if (logoUploaded) {
+    brandLogoImg.src = bustUrl;
+  }
+
+  const logoPreview = document.getElementById('logo-asset-preview');
+  const logoStatus = document.getElementById('logo-asset-status');
+  if (logoPreview && logoStatus) {
+    if (logoUploaded) {
+      const dims = assets.logo.width && assets.logo.height ? ` (${assets.logo.width}x${assets.logo.height})` : '';
+      logoPreview.innerHTML = `<img src="${escapeHtml(bustUrl)}" alt="Uploaded Official Allora Logo" />`;
+      logoStatus.textContent = `Uploaded & optimized${dims} — active across Header, Footer, Favicon & Admin.`;
+    } else {
+      logoPreview.innerHTML = `<img src="${escapeHtml(alloraEmblemUrl)}" alt="Allora Emblem Fallback" />`;
+      logoStatus.textContent = 'No custom raster logo uploaded yet (showing vector emblem fallback). Upload your official PNG/JPG logo above.';
+    }
+  }
+
+  const bannerPreview = document.getElementById('banner-asset-preview');
+  const bannerStatus = document.getElementById('banner-asset-status');
+  if (bannerPreview && bannerStatus) {
+    if (assets.banner?.uploaded) {
+      const bUrl = assets.banner.webpUrl || assets.banner.fallbackUrl;
+      const bBust = `${bUrl}?v=${Date.now()}`;
+      const dims = assets.banner.width && assets.banner.height ? ` (${assets.banner.width}x${assets.banner.height})` : '';
+      bannerPreview.innerHTML = `<img src="${escapeHtml(bBust)}" alt="Uploaded Official Allora Landscape Banner" />`;
+      bannerStatus.textContent = `Uploaded & optimized${dims} — active on Homepage Hero with full aspect-ratio integrity.`;
+    } else {
+      bannerPreview.innerHTML = '<span class="text-xs text-muted">No custom banner override uploaded. Homepage uses the built-in Allora Sylhet explorer banner.</span>';
+      bannerStatus.textContent = 'Optional: Upload an official Allora landscape banner override (JPG/PNG/WebP). Proportions are preserved automatically.';
+    }
+  }
+}
+
+async function fetchBrandAssetsAdmin() {
+  try {
+    const res = await authFetch('/api/brand-assets');
+    const data = await res.json();
+    if (data.success && data.assets) {
+      applyOfficialBrandAssetsToAdmin(data.assets);
+    }
+  } catch (err) {
+    console.warn('Brand assets inspection error:', err);
+  }
+}
+
+async function uploadBrandAsset(assetType, fileInputId, btnId, spinnerId) {
+  const input = document.getElementById(fileInputId);
+  const btn = document.getElementById(btnId);
+  const spinner = document.getElementById(spinnerId);
+  const file = input?.files?.[0];
+
+  if (!file) {
+    showAlert(`Please select a PNG, JPG, or WebP ${assetType} file first.`, 'warning');
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  if (spinner) spinner.classList.remove('hidden');
+
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Failed to read selected file.'));
+      reader.readAsDataURL(file);
+    });
+
+    const res = await authFetch('/api/admin/brand-assets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ assetType, dataUrl })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || `Failed to upload ${assetType}`);
+    }
+
+    if (data.assets) {
+      applyOfficialBrandAssetsToAdmin(data.assets);
+    }
+    input.value = '';
+    showAlert(data.message || `Official ${assetType} uploaded and optimized.`, 'success');
+  } catch (err) {
+    showAlert('Brand asset upload failed: ' + err.message, 'danger');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (spinner) spinner.classList.add('hidden');
+  }
+}
+
+document.getElementById('btn-upload-brand-logo')?.addEventListener('click', () => {
+  uploadBrandAsset('logo', 'brand-logo-input', 'btn-upload-brand-logo', 'logo-upload-spinner');
+});
+document.getElementById('btn-upload-brand-banner')?.addEventListener('click', () => {
+  uploadBrandAsset('banner', 'brand-banner-input', 'btn-upload-brand-banner', 'banner-upload-spinner');
+});
+
+// ----------------- CUSTOMER REVIEWS MODERATION API -----------------
+async function fetchReviews() {
+  try {
+    const res = await authFetch('/api/admin/reviews');
+    const data = await res.json();
+    if (data.success && Array.isArray(data.reviews)) {
+      allReviews = data.reviews;
+      updateReviewBadge(data.counts);
+      renderReviewsTable();
+    }
+  } catch (err) {
+    console.error('Error fetching reviews:', err);
+  }
+}
+
+function updateReviewBadge(counts) {
+  const badge = document.getElementById('badge-pending-reviews');
+  if (!badge) return;
+  const pendingCount = counts && typeof counts.pending === 'number'
+    ? counts.pending
+    : allReviews.filter(r => r.status === 'pending').length;
+  badge.textContent = pendingCount;
+}
+
+function formatStarRatingText(rating) {
+  const n = Math.max(1, Math.min(5, Number(rating) || 5));
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+function renderReviewsTable() {
+  const tbody = document.getElementById('reviews-list-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  const statusFilter = document.getElementById('review-filter-status')?.value || 'all';
+  const ratingFilter = document.getElementById('review-filter-rating')?.value || 'all';
+  const catFilter = document.getElementById('review-filter-category')?.value || 'all';
+  const searchQuery = (document.getElementById('review-search-input')?.value || '').trim().toLowerCase();
+
+  const filtered = allReviews.filter(r => {
+    const matchStatus = statusFilter === 'all' || r.status === statusFilter;
+    const matchRating = ratingFilter === 'all' || Number(r.rating) === parseInt(ratingFilter, 10);
+    const matchCat = catFilter === 'all' || r.serviceCategory === catFilter;
+    const haystack = [
+      r.customerName,
+      r.contactInformation,
+      r.serviceCategory,
+      r.reviewText,
+      r.adminNotes
+    ].join(' ').toLowerCase();
+    const matchSearch = !searchQuery || haystack.includes(searchQuery);
+    return matchStatus && matchRating && matchCat && matchSearch;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No customer reviews match the current filters.</td></tr>';
+    return;
+  }
+
+  filtered.forEach(r => {
+    const tr = document.createElement('tr');
+    const excerpt = (r.reviewText || '').length > 90
+      ? r.reviewText.slice(0, 90) + '...'
+      : (r.reviewText || '');
+
+    const statusLabel = (r.status || 'pending').toUpperCase();
+    const verifyChip = r.verifiedCustomer
+      ? '<span class="badge badge-verified-customer" style="margin-top:4px;">Verified Customer</span>'
+      : (r.hasMatchingCompletedRecord
+          ? '<span class="badge badge-outline" style="margin-top:4px;">Completed Match Found</span>'
+          : '');
+
+    tr.innerHTML = `
+      <td>
+        <strong>${escapeHtml(r.customerName)}</strong>
+        <div class="text-xs text-muted">${escapeHtml(r.contactInformation || 'No private contact')}</div>
+      </td>
+      <td>
+        <span class="badge badge-outline">${escapeHtml(r.serviceCategory)}</span>
+        <div class="star-display-admin mt-1">${formatStarRatingText(r.rating)}</div>
+      </td>
+      <td><span class="text-xs">${escapeHtml(excerpt)}</span></td>
+      <td><span class="text-xs text-muted">${r.displayPermission ? 'Public First Name' : 'Anonymous Customer'}</span></td>
+      <td>
+        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:3px;">
+          <span class="badge badge-rev-${escapeHtml(r.status)}">${escapeHtml(statusLabel)}</span>
+          ${verifyChip}
+        </div>
+      </td>
+      <td><span class="text-xs text-muted">${new Date(r.createdAt).toLocaleDateString()}</span></td>
+      <td>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm btn-manage-review" data-id="${escapeHtml(r.id)}">Manage</button>
+          ${r.status !== 'approved'
+            ? `<button class="btn btn-primary btn-sm btn-quick-approve-review" data-id="${escapeHtml(r.id)}">Approve</button>`
+            : `<button class="btn btn-outline btn-sm btn-quick-hide-review" data-id="${escapeHtml(r.id)}">Hide</button>`}
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.btn-manage-review').forEach(btn => {
+    btn.addEventListener('click', () => openReviewModal(btn.dataset.id));
+  });
+  tbody.querySelectorAll('.btn-quick-approve-review').forEach(btn => {
+    btn.addEventListener('click', () => quickUpdateReviewStatus(btn.dataset.id, 'approved'));
+  });
+  tbody.querySelectorAll('.btn-quick-hide-review').forEach(btn => {
+    btn.addEventListener('click', () => quickUpdateReviewStatus(btn.dataset.id, 'hidden'));
+  });
+}
+
+async function quickUpdateReviewStatus(id, status) {
+  try {
+    const res = await authFetch(`/api/admin/reviews/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to update review');
+    }
+    showAlert(`Review marked as ${status}.`, 'success');
+    await fetchReviews();
+  } catch (err) {
+    showAlert('Error updating review: ' + err.message, 'danger');
+  }
+}
+
+function openReviewModal(id) {
+  const review = allReviews.find(r => r.id === id);
+  if (!review) return;
+  activeReview = review;
+
+  document.getElementById('review-modal-heading').textContent = `Review: ${review.customerName}`;
+  document.getElementById('review-modal-meta').innerHTML = `
+    <div class="inquiry-detail-item"><strong>Submitted Name</strong><span>${escapeHtml(review.customerName)}</span></div>
+    <div class="inquiry-detail-item"><strong>Private Contact</strong><span>${escapeHtml(review.contactInformation || 'Not provided')}</span></div>
+    <div class="inquiry-detail-item"><strong>Service Category</strong><span>${escapeHtml(review.serviceCategory)}</span></div>
+    <div class="inquiry-detail-item"><strong>Rating</strong><span>${review.rating} / 5 (${formatStarRatingText(review.rating)})</span></div>
+    <div class="inquiry-detail-item"><strong>Completed Record Match</strong><span>${review.hasMatchingCompletedRecord ? 'Yes (Verified Inquiry Match)' : 'No completed inquiry match'}</span></div>
+    <div class="inquiry-detail-item"><strong>Submitted At</strong><span>${new Date(review.createdAt).toLocaleString()}</span></div>
+  `;
+
+  document.getElementById('review-modal-text').textContent = review.reviewText || '';
+  document.getElementById('review-modal-status').value = review.status || 'pending';
+  document.getElementById('review-modal-notes').value = review.adminNotes || '';
+  document.getElementById('review-modal-display-permission').checked = Boolean(review.displayPermission);
+
+  const verifyCheckbox = document.getElementById('review-modal-verified');
+  const verifyHint = document.getElementById('review-modal-verify-hint');
+  verifyCheckbox.checked = Boolean(review.verifiedCustomer);
+
+  if (review.hasMatchingCompletedRecord) {
+    verifyCheckbox.disabled = false;
+    verifyHint.textContent = 'A matching completed service inquiry was found for this customer.';
+  } else {
+    verifyCheckbox.disabled = !review.verifiedCustomer;
+    verifyHint.textContent = 'Verification badge cannot be assigned because no matching completed inquiry was found for this customer contact.';
+  }
+
+  document.getElementById('modal-review-detail').classList.remove('hidden');
+}
+
+document.getElementById('review-filter-status')?.addEventListener('change', renderReviewsTable);
+document.getElementById('review-filter-rating')?.addEventListener('change', renderReviewsTable);
+document.getElementById('review-filter-category')?.addEventListener('change', renderReviewsTable);
+document.getElementById('review-search-input')?.addEventListener('input', renderReviewsTable);
+document.getElementById('btn-refresh-reviews')?.addEventListener('click', fetchReviews);
+
+document.getElementById('btn-save-review')?.addEventListener('click', async () => {
+  if (!activeReview) return;
+  const payload = {
+    status: document.getElementById('review-modal-status').value,
+    verifiedCustomer: document.getElementById('review-modal-verified').checked,
+    displayPermission: document.getElementById('review-modal-display-permission').checked,
+    adminNotes: document.getElementById('review-modal-notes').value.trim()
+  };
+
+  try {
+    const res = await authFetch(`/api/admin/reviews/${encodeURIComponent(activeReview.id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to save moderation changes');
+    }
+    document.getElementById('modal-review-detail').classList.add('hidden');
+    showAlert('Customer review updated.', 'success');
+    await fetchReviews();
+  } catch (err) {
+    showAlert('Moderation error: ' + err.message, 'danger');
+  }
+});
+
+document.getElementById('btn-delete-review')?.addEventListener('click', async () => {
+  if (!activeReview) return;
+  if (!confirm(`Delete review from ${activeReview.customerName}? This cannot be undone.`)) {
+    return;
+  }
+  try {
+    const res = await authFetch(`/api/admin/reviews/${encodeURIComponent(activeReview.id)}`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to delete review');
+    }
+    document.getElementById('modal-review-detail').classList.add('hidden');
+    activeReview = null;
+    showAlert('Customer review deleted.', 'info');
+    await fetchReviews();
+  } catch (err) {
+    showAlert('Delete error: ' + err.message, 'danger');
+  }
+});
+
+// ----------------- OUR RECENT WORK PORTFOLIO API -----------------
+async function fetchRecentWorkAdmin() {
+  try {
+    const res = await authFetch('/api/admin/recent-work');
+    const data = await res.json();
+    if (data.success && Array.isArray(data.items)) {
+      recentWorkItems = data.items;
+      const job01 = recentWorkItems.find(i => i.id === 'job-01') || {};
+      const job02 = recentWorkItems.find(i => i.id === 'job-02') || {};
+      populateRecentWorkForm('01', job01);
+      populateRecentWorkForm('02', job02);
+    }
+  } catch (err) {
+    console.warn('Error fetching recent work:', err);
+  }
+}
+
+function populateRecentWorkForm(prefix, item) {
+  const titleEl = document.getElementById(`work-${prefix}-title`);
+  const catEl = document.getElementById(`work-${prefix}-category`);
+  const statusEl = document.getElementById(`work-${prefix}-status`);
+  const locEl = document.getElementById(`work-${prefix}-location`);
+  const descEl = document.getElementById(`work-${prefix}-description`);
+  const imgEl = document.getElementById(`work-${prefix}-image`);
+
+  if (titleEl) titleEl.value = item.title || '';
+  if (catEl && item.category) catEl.value = item.category;
+  if (statusEl) statusEl.value = item.status || 'Completed';
+  if (locEl) locEl.value = item.location || '';
+  if (descEl) descEl.value = item.description || '';
+  if (imgEl) imgEl.value = item.imageUrl || '';
+}
+
+async function saveRecentWorkJob(jobId, prefix) {
+  const payload = {
+    title: document.getElementById(`work-${prefix}-title`).value.trim(),
+    category: document.getElementById(`work-${prefix}-category`).value,
+    status: document.getElementById(`work-${prefix}-status`).value.trim() || 'Completed',
+    location: document.getElementById(`work-${prefix}-location`).value.trim() || 'Sylhet, Bangladesh',
+    description: document.getElementById(`work-${prefix}-description`).value.trim(),
+    imageUrl: document.getElementById(`work-${prefix}-image`).value.trim()
+  };
+
+  try {
+    const res = await authFetch(`/api/admin/recent-work/${encodeURIComponent(jobId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to save portfolio card');
+    }
+    showAlert(`${jobId.toUpperCase()} portfolio item saved and live on homepage.`, 'success');
+    await fetchRecentWorkAdmin();
+  } catch (err) {
+    showAlert('Error saving recent work: ' + err.message, 'danger');
+  }
+}
+
+document.getElementById('form-recent-work-01')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  saveRecentWorkJob('job-01', '01');
+});
+document.getElementById('form-recent-work-02')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  saveRecentWorkJob('job-02', '02');
+});
+document.getElementById('btn-refresh-recent-work')?.addEventListener('click', fetchRecentWorkAdmin);
+
+// ----------------- EXTERNAL REPUTATION CONFIG API -----------------
+async function fetchReputationConfig() {
+  try {
+    const res = await authFetch('/api/admin/reputation-config');
+    const data = await res.json();
+    if (data.success && data.config) {
+      reputationConfig = data.config;
+      document.getElementById('rep-google-location-id').value = reputationConfig.googleLocationId || '';
+      document.getElementById('rep-google-review-url').value = reputationConfig.googleReviewUrl || '';
+      document.getElementById('rep-trustpilot-enabled').checked = Boolean(reputationConfig.trustpilotEnabled);
+      document.getElementById('rep-tp-profile-url').value = reputationConfig.trustpilotProfileUrl || '';
+      document.getElementById('rep-tp-business-unit-id').value = reputationConfig.trustpilotBusinessUnitId || '';
+      document.getElementById('rep-tp-template-id').value = reputationConfig.trustpilotTemplateId || '';
+      document.getElementById('rep-tp-locale').value = reputationConfig.trustpilotWidgetLocale || 'en-US';
+      document.getElementById('rep-tp-theme').value = reputationConfig.trustpilotWidgetTheme || 'light';
+      document.getElementById('rep-tp-height').value = reputationConfig.trustpilotWidgetHeight || '240px';
+
+      const gbpStatus = document.getElementById('gbp-oauth-env-status');
+      const tpStatus = document.getElementById('tp-api-env-status');
+      if (gbpStatus && data.envStatus) {
+        gbpStatus.innerHTML = data.envStatus.googleOAuthConfigured
+          ? '<span class="text-success">&check; Connected via Server Env</span>'
+          : '<span>Not configured (Public section shows honest setup state)</span>';
+      }
+      if (tpStatus && data.envStatus) {
+        tpStatus.innerHTML = data.envStatus.trustpilotApiConfigured
+          ? '<span class="text-success">&check; Connected via Server Env</span>'
+          : '<span>Not configured (Public widget hidden until configured)</span>';
+      }
+    }
+  } catch (err) {
+    console.warn('Error fetching reputation config:', err);
+  }
+}
+
+document.getElementById('reputation-config-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    googleLocationId: document.getElementById('rep-google-location-id').value.trim(),
+    googleReviewUrl: document.getElementById('rep-google-review-url').value.trim(),
+    trustpilotEnabled: document.getElementById('rep-trustpilot-enabled').checked,
+    trustpilotProfileUrl: document.getElementById('rep-tp-profile-url').value.trim(),
+    trustpilotBusinessUnitId: document.getElementById('rep-tp-business-unit-id').value.trim(),
+    trustpilotTemplateId: document.getElementById('rep-tp-template-id').value.trim(),
+    trustpilotWidgetLocale: document.getElementById('rep-tp-locale').value.trim() || 'en-US',
+    trustpilotWidgetTheme: document.getElementById('rep-tp-theme').value || 'light',
+    trustpilotWidgetHeight: document.getElementById('rep-tp-height').value.trim() || '240px'
+  };
+
+  try {
+    const res = await authFetch('/api/admin/reputation-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to save reputation settings');
+    }
+    showAlert(data.message || 'External reviews configuration saved.', 'success');
+    await fetchReputationConfig();
+  } catch (err) {
+    showAlert('Error saving reputation configuration: ' + err.message, 'danger');
   }
 });
 
@@ -688,7 +1174,7 @@ aiForm.addEventListener('submit', async (e) => {
     }
 
     renderAiVariations(data.data, payload);
-    showAlert('Generated 3 campaign variations for ALLORA.', 'success');
+    showAlert('Generated 3 campaign variations for Allora.', 'success');
   } catch (err) {
     console.error('AI generation error:', err);
     showAlert('AI Generation error: ' + err.message, 'danger');
@@ -742,10 +1228,10 @@ function renderAiVariations(data, formInputs) {
         hook: chosen.hook,
         bodyCopy: chosen.bodyCopy,
         callToAction: chosen.callToAction,
-        hashtags: chosen.hashtags || ['#ALLORA', '#Sylhet', '#LifeMadeLighter'],
+        hashtags: chosen.hashtags || ['#Allora', '#Sylhet', '#LifeMadeLighter'],
         graphicData: chosen.recommendedGraphic || {
           headline: chosen.headline,
-          subhead: 'ALLORA • Sylhet',
+          subhead: 'Allora • Sylhet',
           accentColor: '#B49A70',
           bgColor: '#172C27',
           textColor: '#F4F0E7',
@@ -891,7 +1377,7 @@ function updateLivePreviewText() {
   });
 });
 
-// ALLORA Color Preset Themes
+// Allora Color Preset Themes
 document.getElementById('editor-graphic-theme').addEventListener('change', (e) => {
   const theme = e.target.value;
   const accentInput = document.getElementById('editor-graphic-accent');
@@ -979,8 +1465,8 @@ function drawBannerOnContext(ctx, width, height) {
   const lightSurface = !customImageObj && isLightHex(bgColor);
 
   const primaryInk = lightSurface ? '#172C27' : '#F4F0E7';
-  const secondaryInk = lightSurface ? '#292B29' : '#D9D3C7';
-  const lineHairline = lightSurface ? 'rgba(23, 44, 39, 0.12)' : 'rgba(244, 240, 231, 0.1)';
+  const secondaryInk = lightSurface ? '#292B29' : '#E2DCD0';
+  const lineHairline = lightSurface ? 'rgba(23, 44, 39, 0.12)' : 'rgba(244, 240, 231, 0.12)';
 
   // Background Fill
   ctx.fillStyle = bgColor;
@@ -1029,7 +1515,7 @@ function drawBannerOnContext(ctx, width, height) {
   const topMargin = 84;
   const leftMargin = 84;
 
-  // Draw Header Emblem & ALLORA Brand Wordmark
+  // Draw Header Emblem & Allora Brand Wordmark
   if (brandLogoImg.complete && brandLogoImg.naturalWidth !== 0) {
     ctx.save();
     roundRect(ctx, leftMargin, topMargin, 64, 64, 8);
@@ -1040,7 +1526,7 @@ function drawBannerOnContext(ctx, width, height) {
 
   ctx.fillStyle = primaryInk;
   ctx.font = '600 34px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('ALLORA', leftMargin + 82, topMargin + 32);
+  ctx.fillText('Allora', leftMargin + 82, topMargin + 32);
 
   ctx.fillStyle = accentColor;
   ctx.font = '500 18px "Manrope", sans-serif';
@@ -1166,7 +1652,7 @@ function hexToRgba(hex, alpha) {
 // Download Graphic Button
 document.getElementById('btn-download-graphic').addEventListener('click', () => {
   const link = document.createElement('a');
-  link.download = `ALLORA-${(activeCampaign?.title || 'graphic').toLowerCase().replace(/\s+/g, '-')}.png`;
+  link.download = `Allora-${(activeCampaign?.title || 'graphic').toLowerCase().replace(/\s+/g, '-')}.png`;
   link.href = canvasFb.toDataURL('image/png');
   link.click();
 });

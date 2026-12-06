@@ -3,33 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="application-name" content="ALLORA" />
+    <meta name="application-name" content="Allora" />
     <meta name="theme-color" content="#172C27" />
     <meta
       name="description"
-      content="ALLORA is a professional personal concierge, local assistance in Sylhet, business solutions, and Bangladesh-wide digital solutions service. Transparent BDT pricing. Life, made lighter."
+      content="Allora — Life, made lighter. Thoughtful assistance. Everyday convenience. Exceptional care. Personal concierge, Sylhet local assistance, scoped Business Solutions, and Bangladesh-wide Digital Solutions with transparent BDT pricing."
     />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="assets/images/allora-emblem.svg" />
+    <!-- Favicon (Simplified Allora Explorer Emblem) -->
+    <link rel="icon" id="site-favicon" type="image/png" sizes="64x64" href="assets/images/allora-favicon-64.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/allora-favicon.svg" />
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/images/allora-favicon-192.png" />
 
     <!-- Open Graph & Social Share Cards -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ALLORA" />
-    <meta property="og:title" content="ALLORA — Life, made lighter." />
+    <meta property="og:site_name" content="Allora" />
+    <meta property="og:title" content="Allora — Life, made lighter." />
     <meta
       property="og:description"
-      content="Personal concierge and local assistance in Sylhet, Business Solutions (starting from ৳10,000 BDT), and Digital Solutions across Bangladesh with transparent BDT pricing."
+      content="Thoughtful assistance. Everyday convenience. Exceptional care. Personal concierge and local assistance in Sylhet, Business Solutions (starting from ৳10,000 BDT), and Digital Solutions across Bangladesh."
     />
-    <meta property="og:image" content="src/assets/images/allora_hero_concierge_1794554875783.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ALLORA — Life, made lighter." />
+    <meta name="twitter:title" content="Allora — Life, made lighter." />
     <meta
       name="twitter:description"
-      content="Personal concierge, Sylhet local assistance, Business Solutions, and Bangladesh-wide Digital Solutions. Thoughtful assistance. Everyday convenience. Exceptional care."
+      content="Personal concierge, Sylhet local assistance, Business Solutions, and Bangladesh-wide Digital Solutions. Life, made lighter."
     />
 
-    <title>ALLORA | Personal Concierge, Local Assistance, Business &amp; Digital Solutions — Life, made lighter.</title>
+    <title>Allora | Life, made lighter. — Concierge, Local Assistance &amp; Digital Solutions</title>
 
     <!-- Editorial Typography: Cormorant Garamond + Manrope -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,7 +45,7 @@
       {
         "@context": "https://schema.org",
         "@type": "LocalBusiness",
-        "name": "ALLORA",
+        "name": "Allora",
         "slogan": "Life, made lighter.",
         "description": "Personal concierge and local assistance in Sylhet, professional Business Solutions, and Bangladesh-wide Digital Solutions with transparent BDT pricing.",
         "priceRange": "৳500 - ৳45,000+ BDT",
@@ -76,30 +77,45 @@
     <!-- Navigation Header (3-Zone Contract) -->
     <header class="site-header" id="top-header">
       <div class="container navbar">
-        <!-- Zone 1: Brand Wordmark -->
-        <a href="#home" class="brand" aria-label="ALLORA home">
-          <img
-            src="assets/images/allora-emblem.svg"
-            alt="ALLORA crest"
-            class="brand-mark"
-            width="36"
-            height="36"
-          />
-          <span class="brand-wordmark">ALLORA</span>
+        <!-- Zone 1: Brand Crest + Wordmark -->
+        <a href="#home" class="brand" aria-label="Allora home">
+          <picture class="brand-picture">
+            <source media="(max-width: 860px)" srcset="assets/images/allora-emblem-mark-96.webp" type="image/webp" />
+            <source srcset="assets/images/allora-logo-crest-192.webp" type="image/webp" />
+            <img
+              src="assets/images/allora-logo-crest.png"
+              alt="Allora circular explorer logo"
+              class="brand-mark"
+              data-brand-asset="logo"
+              width="44"
+              height="44"
+            />
+          </picture>
+          <span class="brand-wordmark">Allora</span>
         </a>
 
         <!-- Zone 2: Navigation Links -->
         <nav class="nav-drawer" id="primary-navigation" aria-label="Main navigation">
+          <div class="nav-mobile-brand">
+            <picture>
+              <source srcset="assets/images/allora-emblem-mark-96.webp" type="image/webp" />
+              <img src="assets/images/allora-emblem-mark.png" alt="Allora explorer mark" width="38" height="38" class="nav-mobile-emblem" />
+            </picture>
+            <div>
+              <span class="nav-mobile-title">Allora</span>
+              <span class="nav-mobile-tagline">Life, made lighter.</span>
+            </div>
+          </div>
           <ul class="nav-links">
             <li><a href="#home" class="nav-item">Home</a></li>
             <li><a href="#services" class="nav-item">Services</a></li>
+            <li><a href="#recent-work" class="nav-item">Recent Work</a></li>
+            <li><a href="reviews.html" class="nav-item">Reviews</a></li>
             <li><a href="#pricing" class="nav-item">Pricing</a></li>
-            <li><a href="#how-it-works" class="nav-item">How It Works</a></li>
-            <li><a href="#about" class="nav-item">About</a></li>
             <li><a href="#contact" class="nav-item">Contact</a></li>
           </ul>
           <div class="nav-mobile-footer">
-            <a href="#contact" class="btn btn-primary btn-full mobile-cta-link">Get Assistance</a>
+            <a href="#contact" class="btn btn-terracotta btn-full mobile-cta-link">Get Assistance</a>
           </div>
         </nav>
 
@@ -124,46 +140,92 @@
     </header>
 
     <main id="main-content">
-      <!-- Hero Section -->
-      <section class="hero-section" id="home" aria-labelledby="hero-headline">
-        <div class="container hero-grid">
-          <div class="hero-copy">
-            <p class="eyebrow">Sylhet Physical Operations &middot; Bangladesh-Wide Digital Solutions</p>
-            <h1 id="hero-headline" class="hero-title">
-              Your day, handled with care.
-            </h1>
-            <p class="hero-subtitle">
-              Professional personal concierge, Sylhet local assistance, scoped Business Solutions, and custom Digital Solutions—organised, transparent, and built around your schedule.
-            </p>
+      <!-- Atmospheric Hero Section featuring Generated Allora Sylhet Terraced Tea Gardens & Sunset Landscape -->
+      <section class="hero-stage-section" id="home" aria-labelledby="hero-headline">
+        <figure class="hero-banner-stage has-official-banner" id="official-hero-banner-figure">
+          <picture id="hero-banner-picture" class="hero-stage-picture">
+            <source media="(max-width: 680px)" srcset="src/assets/images/allora_hero_sylhet_landscape_1796581922655-640w.webp" type="image/webp" />
+            <source media="(max-width: 1024px)" srcset="src/assets/images/allora_hero_sylhet_landscape_1796581922655-960w.webp" type="image/webp" />
+            <source id="hero-banner-webp" srcset="src/assets/images/allora_hero_sylhet_landscape_1796581922655.webp" type="image/webp" />
+            <img
+              id="hero-banner-img"
+              src="src/assets/images/allora_hero_sylhet_landscape_1796581922655.jpg"
+              alt="Sunlit terraced tea gardens, winding ivory river, and warm terracotta horizon across Sylhet, Bangladesh"
+              class="hero-stage-img"
+              width="1376"
+              height="768"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
+          <div class="hero-stage-scrim" aria-hidden="true"></div>
+          <div id="hero-banner-fallback" class="is-hidden" aria-hidden="true"></div>
 
-            <div class="hero-actions">
-              <a href="#contact" class="btn btn-primary">Request Assistance</a>
-              <a href="#pricing" class="btn btn-secondary">View BDT Pricing</a>
+          <div class="container hero-stage-content">
+            <div class="hero-stage-inner">
+              <div class="hero-brand-lockup">
+                <picture>
+                  <source srcset="assets/images/allora-logo-crest-192.webp" type="image/webp" />
+                  <img
+                    src="assets/images/allora-logo-crest.png"
+                    alt="Allora circular explorer crest"
+                    class="hero-lockup-emblem"
+                    data-brand-asset="logo"
+                    width="64"
+                    height="64"
+                  />
+                </picture>
+                <div class="hero-lockup-text">
+                  <span class="hero-lockup-name">Allora</span>
+                  <span class="hero-lockup-eyebrow">Sylhet Local Concierge &middot; Bangladesh-Wide Digital Solutions</span>
+                </div>
+              </div>
+
+              <h1 id="hero-headline" class="hero-stage-title">Life, made lighter.</h1>
+              <p class="hero-stage-supporting">Thoughtful assistance. Everyday convenience. Exceptional care.</p>
+              <p class="hero-stage-subtitle">
+                Personal concierge, on-the-ground local assistance in Sylhet, scoped Business Solutions, and custom Digital Solutions—organised around clear BDT pricing and dependable follow-through.
+              </p>
+
+              <div class="hero-actions">
+                <a href="#contact" class="btn btn-terracotta">Request Assistance</a>
+                <a
+                  href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20assistance."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-ivory-outline"
+                >
+                  Message on WhatsApp
+                </a>
+                <a href="#pricing" class="btn btn-ivory-ghost">View BDT Pricing</a>
+              </div>
             </div>
 
-            <div class="hero-statement">
-              <span class="hero-tagline">Life, made lighter.</span>
-              <span class="hero-sep" aria-hidden="true">&middot;</span>
-              <span class="hero-supporting">Thoughtful assistance. Everyday convenience. Exceptional care.</span>
-            </div>
+            <figcaption class="hero-stage-caption">
+              <span class="compass-star" aria-hidden="true">&#10022;</span>
+              <span>Allora &middot; Sylhet, Bangladesh</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>Confirmed scope &amp; transparent BDT pricing</span>
+            </figcaption>
           </div>
+        </figure>
+      </section>
 
-          <div class="hero-media">
-            <figure class="hero-figure fallback-surface">
-              <img
-                src="src/assets/images/allora_hero_concierge_1794554875783.jpg"
-                alt="Sunlit concierge lounge featuring warm ivory linen seating, deep forest green paneling, fresh white botanicals, and a neatly wrapped parcel tied with champagne ribbon"
-                class="hero-img"
-                width="1280"
-                height="720"
-                referrerPolicy="no-referrer"
-              />
-              <figcaption class="hero-caption">
-                <span>Sylhet Headquarters</span>
-                <span aria-hidden="true">&middot;</span>
-                <span>All Pricing in BDT (৳)</span>
-              </figcaption>
-            </figure>
+      <!-- Short Introduction to Allora -->
+      <section class="intro-section" aria-labelledby="intro-heading">
+        <div class="container intro-layout">
+          <div>
+            <p class="eyebrow">Welcome to Allora</p>
+            <h2 id="intro-heading" class="intro-tagline-quote">
+              Dependable local hands in Sylhet and thoughtful digital execution nationwide.
+            </h2>
+            <p class="intro-tagline-sub">Life, made lighter. &middot; Thoughtful assistance. Everyday convenience. Exceptional care.</p>
+          </div>
+          <div class="intro-copy">
+            <p>
+              Whether you live in Sylhet, coordinate support for family from abroad, visit on business, or run a growing enterprise across Bangladesh, Allora serves as your calm, accountable point of contact. Every task begins only after availability, timeline, and separated BDT expenses are agreed in writing.
+            </p>
           </div>
         </div>
       </section>
@@ -222,15 +284,19 @@
             <!-- 1. Personal Concierge -->
             <article class="service-card" data-category="Personal Concierge">
               <div class="service-media fallback-surface">
-                <img
-                  src="src/assets/images/allora_personal_concierge_1794554876752.jpg"
-                  alt="Woven linen tote with fresh white flowers beside a champagne-ribboned gift parcel on travertine stone"
-                  class="service-img"
-                  width="800"
-                  height="600"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
+                <picture>
+                  <source media="(max-width: 768px)" srcset="src/assets/images/allora_service_concierge_1796581921663-640w.webp" type="image/webp" />
+                  <source srcset="src/assets/images/allora_service_concierge_1796581921663.webp" type="image/webp" />
+                  <img
+                    src="src/assets/images/allora_service_concierge_1796581921663.jpg"
+                    alt="Sunlit stone terrace table with woven linen bag, wrapped gift box, cream flowers, and tea valley vista"
+                    class="service-img"
+                    width="1200"
+                    height="896"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
               </div>
               <div class="service-body">
                 <div class="service-header-line">
@@ -252,11 +318,21 @@
                   <li>Other reasonable personal errands</li>
                 </ul>
                 <div class="service-footer">
-                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Personal Concierge">See Concierge Rates</a>
-                  <button type="button" class="service-inquire-btn" data-select-service="Personal Concierge">
-                    <span>Inquire about Personal Concierge</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
+                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Personal Concierge">See Rates</a>
+                  <div class="service-footer-actions">
+                    <a
+                      href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20to%20inquire%20about%20Personal%20Concierge%20assistance."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="service-wa-link"
+                    >
+                      WhatsApp
+                    </a>
+                    <button type="button" class="service-inquire-btn" data-select-service="Personal Concierge">
+                      <span>Inquire</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
@@ -264,15 +340,19 @@
             <!-- 2. Local Assistance -->
             <article class="service-card" data-category="Local Assistance">
               <div class="service-media fallback-surface">
-                <img
-                  src="src/assets/images/allora_local_sylhet_1794554877059.jpg"
-                  alt="Misty morning tea hills and serene stone pathway in Sylhet, Bangladesh"
-                  class="service-img"
-                  width="800"
-                  height="600"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
+                <picture>
+                  <source media="(max-width: 768px)" srcset="src/assets/images/allora_service_local_sylhet_1796581923425-640w.webp" type="image/webp" />
+                  <source srcset="src/assets/images/allora_service_local_sylhet_1796581923425.webp" type="image/webp" />
+                  <img
+                    src="src/assets/images/allora_service_local_sylhet_1796581923425.jpg"
+                    alt="Sylhet heritage arched river bridge, wooden boats, clocktower landmark, and terraced tea hills at warm sunset"
+                    class="service-img"
+                    width="1200"
+                    height="896"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
               </div>
               <div class="service-body">
                 <div class="service-header-line">
@@ -294,21 +374,43 @@
                   <li>Local collection and delivery coordination</li>
                 </ul>
                 <div class="service-footer">
-                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Local Assistance">See Local Assistance &amp; Add-ons</a>
-                  <button type="button" class="service-inquire-btn" data-select-service="Local Assistance">
-                    <span>Inquire about Local Assistance</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
+                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Local Assistance">See Rates</a>
+                  <div class="service-footer-actions">
+                    <a
+                      href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20to%20inquire%20about%20Local%20Assistance%20in%20Sylhet."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="service-wa-link"
+                    >
+                      WhatsApp
+                    </a>
+                    <button type="button" class="service-inquire-btn" data-select-service="Local Assistance">
+                      <span>Inquire</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
 
             <!-- 3. Business Solutions -->
             <article class="service-card" data-category="Business Solutions">
-              <div class="service-media service-media-editorial">
-                <div class="editorial-panel">
-                  <span class="editorial-panel-kicker">Structured Business Support &middot; Min. ৳10,000 BDT</span>
-                  <p class="editorial-panel-quote">Defined operational, administrative, customer service, and management capacity.</p>
+              <div class="service-media service-media-illustrated fallback-surface">
+                <picture>
+                  <source media="(max-width: 768px)" srcset="src/assets/images/banner_business_atelier_1796580378823-640w.webp" type="image/webp" />
+                  <source srcset="src/assets/images/banner_business_atelier_1796580378823.webp" type="image/webp" />
+                  <img
+                    src="src/assets/images/banner_business_atelier_1796580378823.jpg"
+                    alt="Sunlit heritage concierge veranda desk overlooking Sylhet tea gardens with brass compass and ledger"
+                    class="service-img"
+                    width="1200"
+                    height="655"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+                <div class="service-media-caption">
+                  <span>Structured Business Support &middot; Min. ৳10,000 BDT</span>
                 </div>
               </div>
               <div class="service-body">
@@ -328,11 +430,21 @@
                   <li><strong>Business Development:</strong> Lead research, outreach tracking, partner coordination &amp; expansion prep</li>
                 </ul>
                 <div class="service-footer">
-                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Business Solutions">See Business Solutions Pricing</a>
-                  <button type="button" class="service-inquire-btn" data-select-service="Business Solutions">
-                    <span>Request Business Consultation</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
+                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Business Solutions">See Pricing</a>
+                  <div class="service-footer-actions">
+                    <a
+                      href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20to%20schedule%20a%20Business%20Solutions%20consultation."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="service-wa-link"
+                    >
+                      WhatsApp
+                    </a>
+                    <button type="button" class="service-inquire-btn" data-select-service="Business Solutions">
+                      <span>Consult</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
@@ -340,15 +452,19 @@
             <!-- 4. Digital Solutions -->
             <article class="service-card" data-category="Digital Solutions">
               <div class="service-media fallback-surface">
-                <img
-                  src="src/assets/images/allora_business_digital_1794554877164.jpg"
-                  alt="Minimalist walnut and travertine executive workspace with sleek laptop and linen notebook"
-                  class="service-img"
-                  width="800"
-                  height="600"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
+                <picture>
+                  <source media="(max-width: 768px)" srcset="src/assets/images/allora_service_digital_atelier_1796581923805-640w.webp" type="image/webp" />
+                  <source srcset="src/assets/images/allora_service_digital_atelier_1796581923805.webp" type="image/webp" />
+                  <img
+                    src="src/assets/images/allora_service_digital_atelier_1796581923805.jpg"
+                    alt="Open architectural studio desk looking onto terraced tea hills with minimalist laptop layout, notebook, and brass compass"
+                    class="service-img"
+                    width="1200"
+                    height="896"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
               </div>
               <div class="service-body">
                 <div class="service-header-line">
@@ -367,14 +483,119 @@
                   <li><strong>Paid Digital Consultation:</strong> Strategy, scope &amp; technical roadmap starting from ৳1,500 BDT</li>
                 </ul>
                 <div class="service-footer">
-                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Digital Solutions">See Digital Schedule</a>
-                  <button type="button" class="service-inquire-btn" data-select-service="Digital Solutions">
-                    <span>Inquire about Digital Solutions</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
+                  <a href="#pricing" class="service-pricing-link" data-view-pricing="Digital Solutions">See Schedule</a>
+                  <div class="service-footer-actions">
+                    <a
+                      href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20to%20inquire%20about%20Digital%20Solutions."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="service-wa-link"
+                    >
+                      WhatsApp
+                    </a>
+                    <button type="button" class="service-inquire-btn" data-select-service="Digital Solutions">
+                      <span>Inquire</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Completed Work Portfolio: Our Recent Work -->
+      <section class="recent-work-section section" id="recent-work" aria-labelledby="recent-work-heading">
+        <div class="container">
+          <div class="section-header-split">
+            <div>
+              <p class="eyebrow">Completed Work Portfolio</p>
+              <h2 id="recent-work-heading" class="section-title">Our Recent Work</h2>
+            </div>
+            <p class="section-lead">
+              Small tasks, thoughtful service, meaningful experiences.
+            </p>
+          </div>
+
+          <div class="recent-work-grid" id="recent-work-grid">
+            <article class="work-card" data-work-id="job-01">
+              <div class="work-card-body">
+                <div class="work-card-meta">
+                  <span>JOB 01</span>
+                  <span class="work-status-label">Completed</span>
+                </div>
+                <h3 class="work-card-title">[INSERT ACTUAL COMPLETED ERRAND]</h3>
+                <p class="work-card-category">[INSERT CATEGORY]</p>
+                <p class="work-card-desc">[INSERT FACTUAL DESCRIPTION]</p>
+                <div class="work-card-foot">
+                  <span>Location: Sylhet, Bangladesh</span>
+                  <span>Status: Completed</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="work-card" data-work-id="job-02">
+              <div class="work-card-body">
+                <div class="work-card-meta">
+                  <span>JOB 02</span>
+                  <span class="work-status-label">Completed</span>
+                </div>
+                <h3 class="work-card-title">[INSERT ACTUAL COMPLETED ERRAND]</h3>
+                <p class="work-card-category">[INSERT CATEGORY]</p>
+                <p class="work-card-desc">[INSERT FACTUAL DESCRIPTION]</p>
+                <div class="work-card-foot">
+                  <span>Location: Sylhet, Bangladesh</span>
+                  <span>Status: Completed</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="recent-work-cta">
+            <p>Have an errand, local check, or coordination task in Sylhet? Confirm availability directly on WhatsApp.</p>
+            <a
+              href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20help%20with%20a%20task%20similar%20to%20your%20recent%20work."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Chat on WhatsApp (+880 1865-383565)
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Homepage Customer Reviews Preview -->
+      <section class="reviews-preview-section section" id="reviews-preview" aria-labelledby="reviews-preview-heading">
+        <div class="container">
+          <div class="section-header-split">
+            <div>
+              <p class="eyebrow">Customer Reputation</p>
+              <h2 id="reviews-preview-heading" class="section-title">Real Stories. Real Experiences.</h2>
+            </div>
+            <p class="section-lead">
+              Approved customer reviews stored in Allora&rsquo;s verified ledger alongside independent review platforms.
+            </p>
+          </div>
+
+          <!-- Optional Google / Trustpilot / Allora Reputation Strip (populated when available) -->
+          <div class="reputation-platform-strip is-hidden" id="home-reputation-strip" aria-label="External and internal rating summaries"></div>
+
+          <!-- Dynamic Approved Allora Reviews Grid (up to 3 latest) -->
+          <div id="home-reviews-container">
+            <div class="reviews-empty-card">
+              <div>
+                <h3>Verified Customer Reviews</h3>
+                <p>Customer feedback published here has been reviewed and approved before appearing publicly. Have you worked with Allora recently?</p>
+              </div>
+              <a href="reviews.html#submit-review" class="btn btn-primary">Share Your Experience</a>
+            </div>
+          </div>
+
+          <div class="reviews-preview-actions">
+            <a href="reviews.html" class="btn btn-primary">Read All Reviews</a>
+            <a href="reviews.html#submit-review" class="btn btn-secondary">Share Your Experience</a>
           </div>
         </div>
       </section>
@@ -462,7 +683,7 @@
                 <h4>Personal Concierge Operating Rules</h4>
                 <ol class="rules-list">
                   <li>Confirm customer request, number of stops, and estimated duration before starting.</li>
-                  <li>Quote the ALLORA service fee and transportation cost separately.</li>
+                  <li>Quote the Allora service fee and transportation cost separately.</li>
                   <li>Collect advance payment covering the service fee and estimated item/expense cost.</li>
                   <li>Complete purchases only after confirming customer approval and received funds.</li>
                   <li>Provide live task updates, share item receipts and expense details, and return or credit any unused advance funds.</li>
@@ -546,7 +767,7 @@
                   <li>Confirm exact location, coordination scope, and expected duration before acceptance.</li>
                   <li>Clarify upfront whether physical on-site attendance is required or remote verification applies.</li>
                   <li>Confirm coordinator availability before accepting or promising any booking.</li>
-                  <li>Quote transport, meals, accommodation, tickets, or third-party costs strictly separately from ALLORA service fees.</li>
+                  <li>Quote transport, meals, accommodation, tickets, or third-party costs strictly separately from Allora service fees.</li>
                   <li>Requests outside Sylhet are accepted only where a reliable local partner can be confirmed first.</li>
                 </ol>
               </div>
@@ -616,7 +837,7 @@
                 <ol class="rules-list">
                   <li><strong>Consultation First:</strong> Conduct an initial consultation, assess workload, and define clear deliverables, hours, and communication expectations before quoting.</li>
                   <li><strong>Final Pricing Factors:</strong> Quotations depend on workload volume, duration, complexity, operational responsibilities, and required resources.</li>
-                  <li><strong>Strict Scope Discipline:</strong> ALLORA does not offer unlimited or undefined workloads; any added responsibilities require prior written approval and revised pricing.</li>
+                  <li><strong>Strict Scope Discipline:</strong> Allora does not offer unlimited or undefined workloads; any added responsibilities require prior written approval and revised pricing.</li>
                   <li><strong>Separated Business Costs:</strong> Transport, business purchases, supplies, printing, courier, and third-party expenses are always billed separately.</li>
                   <li><strong>Capacity Transparency:</strong> Dedicated staffing or specialist capabilities are offered only when confirmed operational capacity is in place.</li>
                 </ol>
@@ -637,7 +858,7 @@
                   <span class="pricing-pill-note">60% Advance / 40% Handover</span>
                 </div>
                 <p class="digital-lead-note">
-                  ALLORA builds custom websites around your business goals rather than rigid template packages. Projects exceeding ৳45,000 receive a separate custom proposal. Domain, hosting, premium software, paid media assets, and third-party integrations are billed separately.
+                  Allora builds custom websites around your business goals rather than rigid template packages. Projects exceeding ৳45,000 receive a separate custom proposal. Domain, hosting, premium software, paid media assets, and third-party integrations are billed separately.
                 </p>
                 <div class="website-consult-steps">
                   <div class="consult-step"><span>01</span> Initial consultation &amp; discovery</div>
@@ -717,9 +938,9 @@
             <div class="policy-card">
               <p class="eyebrow">Cost Separation Standard</p>
               <h3>Five Transparent Cost Components</h3>
-              <p class="policy-intro">ALLORA never hides third-party expenses inside its service fees and never adds unapproved charges.</p>
+              <p class="policy-intro">Allora never hides third-party expenses inside its service fees and never adds unapproved charges.</p>
               <ul class="policy-bullets">
-                <li><strong>1. ALLORA Service Fee:</strong> Agreed coordination, planning, or delivery fee in BDT.</li>
+                <li><strong>1. Allora Service Fee:</strong> Agreed coordination, planning, or delivery fee in BDT.</li>
                 <li><strong>2. Transportation:</strong> Charged separately at agreed actual cost.</li>
                 <li><strong>3. Customer Purchases:</strong> Exact retail/product cost confirmed prior to buying.</li>
                 <li><strong>4. Third-Party Expenses:</strong> Venue tickets, domains, hosting, courier, printing, or external fees.</li>
@@ -743,7 +964,21 @@
 
       <!-- How It Works / Customer Journey Section -->
       <section class="process-section section" id="how-it-works" aria-labelledby="process-heading">
-        <div class="container">
+        <picture class="process-backdrop" aria-hidden="true">
+          <source media="(max-width: 768px)" srcset="src/assets/images/banner_sylhet_journey_1796580377252-640w.webp" type="image/webp" />
+          <source srcset="src/assets/images/banner_sylhet_journey_1796580377252.webp" type="image/webp" />
+          <img
+            src="src/assets/images/banner_sylhet_journey_1796580377252.jpg"
+            alt=""
+            class="process-backdrop-img"
+            width="1200"
+            height="655"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        <div class="process-scrim" aria-hidden="true"></div>
+        <div class="container process-content">
           <div class="section-header-split section-header-dark">
             <div>
               <p class="eyebrow eyebrow-gold">The Customer Journey</p>
@@ -767,7 +1002,7 @@
               <span class="step-index">02</span>
               <h3 class="step-title">Scope &amp; Quote Approval</h3>
               <p class="step-desc">
-                We confirm availability and issue an itemised BDT quote separating ALLORA&rsquo;s service fee from any expected transport or third-party costs.
+                We confirm availability and issue an itemised BDT quote separating Allora&rsquo;s service fee from any expected transport or third-party costs.
               </p>
             </article>
 
@@ -800,7 +1035,20 @@
       <section class="about-section section" id="about" aria-labelledby="about-heading">
         <div class="container about-grid">
           <div class="about-heading-col">
-            <p class="eyebrow">About Allora</p>
+            <div class="about-crest-row">
+              <picture>
+                <source srcset="assets/images/allora-logo-crest-192.webp" type="image/webp" />
+                <img
+                  src="assets/images/allora-logo-crest.png"
+                  alt="Allora official crest"
+                  class="about-crest-img"
+                  width="76"
+                  height="76"
+                  loading="lazy"
+                />
+              </picture>
+              <p class="eyebrow">About Allora</p>
+            </div>
             <h2 id="about-heading" class="section-title">
               Premium presentation, accessible pricing, dependable care.
             </h2>
@@ -809,10 +1057,10 @@
 
           <div class="about-prose-col">
             <p class="about-lead">
-              ALLORA is a professional personal assistance, local concierge, business solutions, and digital solutions service headquartered in Sylhet, Bangladesh.
+              Allora is a professional personal assistance, local concierge, business solutions, and digital solutions service headquartered in Sylhet, Bangladesh.
             </p>
             <p>
-              Whether you live in Sylhet, support loved ones from abroad, visit the region on business or travel, or run a growing company anywhere in Bangladesh needing clear digital execution, ALLORA offers a calm, organised point of contact.
+              Whether you live in Sylhet, support loved ones from abroad, visit the region on business or travel, or run a growing company anywhere in Bangladesh needing clear digital execution, Allora offers a calm, organised point of contact.
             </p>
             <p>
               We operate strictly on confirmed availability and transparent cost separation: we never make unverified guarantees outside our operational reach and always confirm scope before committing your time or funds.
@@ -840,7 +1088,7 @@
             <p class="eyebrow">Get In Touch</p>
             <h2 id="contact-heading" class="section-title">Request a clear quotation.</h2>
             <p class="contact-intro">
-              Share your requirements below or message us directly. An ALLORA coordinator will confirm availability, scope, and transparent BDT pricing before any work begins.
+              Share your requirements below or message us directly. An Allora coordinator will confirm availability, scope, and transparent BDT pricing before any work begins.
             </p>
 
             <div class="direct-channels" aria-label="Direct contact channels">
@@ -861,7 +1109,7 @@
               </a>
 
               <a
-                href="mailto:littlebighelp28@gmail.com?subject=Assistance%20Inquiry%20-%20ALLORA"
+                href="mailto:littlebighelp28@gmail.com?subject=Assistance%20Inquiry%20-%20Allora"
                 class="channel-row"
               >
                 <span class="channel-icon-wrap" aria-hidden="true">
@@ -1109,11 +1357,25 @@
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand-col">
-            <a href="#home" class="footer-brand-link" aria-label="ALLORA home">
-              <img src="assets/images/allora-emblem.svg" alt="" width="34" height="34" class="footer-emblem" />
-              <span class="footer-wordmark">ALLORA</span>
+            <a href="#home" class="footer-brand-link" aria-label="Allora home">
+              <picture>
+                <source srcset="assets/images/allora-logo-crest-192.webp" type="image/webp" />
+                <img
+                  src="assets/images/allora-logo-crest.png"
+                  alt="Allora circular explorer crest"
+                  width="56"
+                  height="56"
+                  class="footer-crest-img"
+                  data-brand-asset="logo"
+                  loading="lazy"
+                />
+              </picture>
+              <div class="footer-brand-copy">
+                <span class="footer-wordmark">Allora</span>
+                <span class="footer-submark">Life, made lighter.</span>
+              </div>
             </a>
-            <p class="footer-tagline">Life, made lighter.</p>
+            <p class="footer-tagline">Thoughtful assistance. Everyday convenience. Exceptional care.</p>
             <p class="footer-desc">
               Personal concierge and local assistance in Sylhet, Business Solutions, and Bangladesh-wide Digital Solutions. All prices in BDT.
             </p>
@@ -1133,9 +1395,10 @@
             <span class="footer-heading">Navigation</span>
             <ul class="footer-list">
               <li><a href="#home">Home</a></li>
+              <li><a href="#recent-work">Our Recent Work</a></li>
+              <li><a href="reviews.html">Customer Reviews</a></li>
               <li><a href="#pricing">Pricing &amp; Policies</a></li>
-              <li><a href="#how-it-works">Customer Journey</a></li>
-              <li><a href="#about">About</a></li>
+              <li><a href="#how-it-works">How It Works</a></li>
               <li><a href="#contact">Get Assistance</a></li>
             </ul>
           </div>

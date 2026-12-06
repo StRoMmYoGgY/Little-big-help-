@@ -1,12 +1,13 @@
 :root {
   --forest: #172C27;
-  --forest-hover: #0f1f1b;
+  --forest-hover: #0F1F1B;
   --forest-soft: rgba(23, 44, 39, 0.08);
   --ivory: #F4F0E7;
   --ivory-soft: #FAF8F4;
   --gold: #B49A70;
-  --gold-hover: #9f865d;
+  --gold-hover: #9E845A;
   --gold-soft: rgba(180, 154, 112, 0.16);
+  --terracotta: #E98272;
   --sage: #A6AEA0;
   --charcoal: #292B29;
   --white: #FFFFFF;
@@ -17,7 +18,7 @@
   --border-light: rgba(23, 44, 39, 0.12);
   --border-dark: rgba(244, 240, 231, 0.14);
   --text-main: var(--charcoal);
-  --text-muted: #5C615D;
+  --text-muted: #565A56;
   --text-light: var(--ivory);
 
   --accent-amber: #B45309;
@@ -326,9 +327,9 @@ label {
 
 .auth-title {
   font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: var(--forest);
 }
 
@@ -403,9 +404,9 @@ label {
 .sidebar-brand-text .brand-name {
   display: block;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 21px;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.03em;
   color: var(--ivory);
   line-height: 1.1;
 }
@@ -1778,5 +1779,60 @@ label {
   .form-control {
     font-size: 14px;
     min-height: 44px;
+  }
+}
+
+/* Customer Reviews & Reputation Extensions */
+.badge-rev-pending { background: var(--gold-soft); color: #785D32; border-color: rgba(180, 154, 112, 0.45); }
+.badge-rev-approved { background: #ECFDF5; color: #166534; border-color: #A7F3D0; }
+.badge-rev-rejected { background: #FEF2F2; color: #991B1B; border-color: #FCA5A5; }
+.badge-rev-hidden { background: #F3F4F6; color: #4B5563; border-color: #D1D5DB; }
+.badge-verified-customer { background: #172C27; color: #F4F0E7; border-color: #172C27; }
+
+.star-display-admin {
+  color: #9E845A;
+  font-size: 13px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.portfolio-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.brand-asset-slot {
+  background: var(--ivory-soft);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brand-asset-preview-frame {
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+}
+
+.brand-asset-preview-frame img {
+  max-height: 110px;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 900px) {
+  .portfolio-editor-grid {
+    grid-template-columns: 1fr;
   }
 }

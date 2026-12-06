@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
-  <title>Administrator Sign In | ALLORA</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/allora-emblem.svg" />
+  <title>Administrator Sign In | Allora</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/allora-favicon-64.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/allora-favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,14 +16,15 @@
   <style>
     :root {
       --forest: #172C27;
-      --forest-hover: #0f1f1b;
+      --forest-hover: #0F1F1B;
       --ivory: #F4F0E7;
       --ivory-soft: #FAF8F4;
       --gold: #B49A70;
+      --terracotta: #E98272;
       --sage: #A6AEA0;
       --charcoal: #292B29;
       --white: #FFFFFF;
-      --hairline: rgba(23, 44, 39, 0.14);
+      --hairline: rgba(23, 44, 39, 0.12);
       --font-display: 'Cormorant Garamond', Georgia, serif;
       --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     }
@@ -79,9 +81,9 @@
 
     .auth-brand-name {
       font-family: var(--font-display);
-      font-size: 30px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
       color: var(--forest);
       line-height: 1.1;
     }
@@ -324,13 +326,14 @@
     <div class="auth-card">
       <div class="auth-branding">
         <img
-          src="assets/images/allora-emblem.svg"
-          alt="ALLORA crest"
+          src="assets/images/allora-logo-crest-192.webp"
+          alt="Allora crest"
           class="auth-logo-img"
-          width="56"
-          height="56"
+          style="border-radius: 50%;"
+          width="64"
+          height="64"
         />
-        <h1 class="auth-brand-name">ALLORA</h1>
+        <h1 class="auth-brand-name">Allora</h1>
         <p class="auth-tagline">Life, made lighter. &middot; Sylhet, Bangladesh</p>
         <div class="auth-role-tag">
           <span class="auth-role-dot" aria-hidden="true"></span>
@@ -411,7 +414,7 @@
     </div>
 
     <div class="back-home">
-      <a href="/">&larr; Return to ALLORA Public Website</a>
+      <a href="/">&larr; Return to Allora Public Website</a>
     </div>
   </div>
 
@@ -482,7 +485,7 @@
             throw new Error(data.error || 'Authentication failed. Please verify your passcode.');
           }
 
-          showAlert('Identity confirmed. Launching ALLORA workspace...', false);
+          showAlert('Identity confirmed. Launching Allora workspace...', false);
           btnText.textContent = 'Access Granted';
 
           if (data.token) {

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Allora simplified explorer emblem">
+  <circle cx="32" cy="32" r="30.5" fill="#172C27" />
+  <circle cx="32" cy="32" r="28" stroke="#E98272" stroke-width="2" />
+  <circle cx="32" cy="32" r="25.5" fill="#F4F0E7" stroke="#172C27" stroke-width="1.4" />
+  <!-- 8-point Explorer Compass Star -->
+  <path d="M32 9.5 L34 16.2 L39.5 13 L36.3 18.5 L43 20.5 L36.3 22.5 L39.5 28 L34 24.8 L32 31.5 L30 24.8 L24.5 28 L27.7 22.5 L21 20.5 L27.7 18.5 L24.5 13 L30 16.2 Z" fill="#E98272" />
+  <!-- Stylized Terraced Hills -->
+  <path d="M9.5 41.5 C18 35.5 28 33.5 38 35 C45 36.2 50.5 39 54.5 42.2 A24.5 24.5 0 0 1 9.5 41.5 Z" fill="#172C27" />
+  <path d="M12 42.5 C20 38.5 28 38 35 40.5" stroke="#F4F0E7" stroke-width="1.6" stroke-linecap="round" />
+  <path d="M40.5 39.5 C46 40.5 50 42.5 53 45" stroke="#F4F0E7" stroke-width="1.5" stroke-linecap="round" />
+  <!-- Winding Terracotta Ribbon Path -->
+  <path d="M35.5 34.5 C39 39.5 34 44.5 27.5 49 C24.5 51 23.5 53.5 24 56 L30.5 56 C30 53.2 32 50.5 36 47.5 C41.5 43.2 42 38.5 37.5 34.8 Z" fill="#E98272" />
+</svg>

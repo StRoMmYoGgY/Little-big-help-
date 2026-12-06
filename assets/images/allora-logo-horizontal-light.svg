@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" fill="none" role="img" aria-label="Allora light horizontal logo">
+  <defs>
+    <clipPath id="allora-hlight-clip">
+      <circle cx="44" cy="44" r="32" />
+    </clipPath>
+  </defs>
+  <!-- Emblem -->
+  <circle cx="44" cy="44" r="39" fill="#F4F0E7" />
+  <circle cx="44" cy="44" r="36" stroke="#B49A70" stroke-width="1.3" />
+  <g clip-path="url(#allora-hlight-clip)">
+    <rect x="10" y="10" width="68" height="68" fill="#F4F0E7" />
+    <path d="M10 42 Q32 34 48 39 Q64 43 78 36 L78 50 L10 50 Z" fill="#E98272" fill-opacity="0.34" />
+    <path d="M44 19 L45.8 24.6 L51.4 26.4 L45.8 28.2 L44 33.8 L42.2 28.2 L36.6 26.4 L42.2 24.6 Z" fill="#E98272" />
+    <path d="M10 40 C22 37 33 43 41 49 L10 66 Z" fill="#172C27" />
+    <path d="M78 37 C63 36 51 43 44 52 L78 68 Z" fill="#214239" />
+    <path d="M68 44 C56 44 48 48 42 54" stroke="#A6AEA0" stroke-width="1.2" stroke-linecap="round" />
+    <path d="M42.5 41 C38.5 46 49.5 49.5 42 55 C35 60 34 66 36 74 L50 74 C48 65 51.5 60 55.5 54.5 C59.5 49 47.5 45.5 44.5 41 Z" fill="#F4F0E7" />
+    <path d="M13 56 C19 61 28 65 38 66.5 C34 69 25 68.5 16 64 Z" fill="#172C27" />
+    <path d="M75 56 C69 61 60 65 50 66.5 C54 69 63 68.5 72 64 Z" fill="#172C27" />
+  </g>
+  <circle cx="44" cy="44" r="32" stroke="#172C27" stroke-width="1.4" />
+
+  <!-- Hairline Gold Divider -->
+  <line x1="98" y1="22" x2="98" y2="66" stroke="#B49A70" stroke-width="1.2" stroke-opacity="0.7" />
+
+  <!-- Light Wordmark for Dark Forest Backgrounds reading exactly "Allora" -->
+  <text x="116" y="51" font-family="'Cormorant Garamond', Georgia, serif" font-size="42" font-weight="600" letter-spacing="2.5" fill="#F4F0E7">Allora</text>
+  <text x="118" y="69" font-family="'Manrope', sans-serif" font-size="11" font-weight="600" letter-spacing="1.4" fill="#E98272">Life, made lighter.</text>
+</svg>

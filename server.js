@@ -6,8 +6,11 @@ import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
 import crypto from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'url';
-import { createServer as createViteServer } from 'vite';
+
+const execFileAsync = promisify(execFile);
 import { GoogleGenAI } from '@google/genai';
 import { initializeApp } from 'firebase/app';
 import {
@@ -51,6 +54,8 @@ const CAMPAIGNS_FILE = path.join(DATA_DIR, 'campaigns.json');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const SESSIONS_FILE = path.join(DATA_DIR, 'sessions.json');
+const REVIEWS_FILE = path.join(DATA_DIR, 'customer_reviews.json');
+const RECENT_WORK_FILE = path.join(DATA_DIR, 'recent_work.json');
 
 // Meta Graph API active supported version (v26.0 current; v19.0/v20.0 retired)
 const META_GRAPH_VERSION = 'v26.0';
@@ -145,16 +150,16 @@ function initStorage() {
         aspectRatio: '1:1',
         headline: 'Need something taken care of in Sylhet?',
         hook: 'From hospital visits to grocery pickups and bill payments, we have got you covered.',
-        bodyCopy: 'Life gets busy, but you don\'t have to handle everything alone. Little Big Help provides trustworthy, verified local hands right across Sylhet. Whether you are living locally or taking care of family from abroad, tell us what you need.\n\n✓ Transparent pricing\n✓ Real-time task updates on WhatsApp\n✓ Fast and dependable assistance',
+        bodyCopy: 'Life gets busy, but you don\'t have to handle everything alone. Allora provides trustworthy, verified local hands right across Sylhet. Whether you are living locally or taking care of family from abroad, tell us what you need.\n\n✓ Transparent pricing\n✓ Real-time task updates on WhatsApp\n✓ Fast and dependable assistance',
         callToAction: 'Message us on WhatsApp to discuss your task today!',
-        hashtags: ['#Sylhet', '#LittleBigHelp', '#SylhetServices', '#LocalHelp', '#SmallTasksBigRelief'],
+        hashtags: ['#Sylhet', '#Allora', '#SylhetServices', '#LocalHelp', '#LifeMadeLighter'],
         graphicData: {
           bannerType: 'services_highlight',
           headline: 'Your Reliable Hands in Sylhet',
           subhead: 'Errands • Pickups • Local Support',
-          accentColor: '#F26A5A',
-          bgColor: '#2C3E50',
-          textColor: '#FFFFFF',
+          accentColor: '#E98272',
+          bgColor: '#172C27',
+          textColor: '#F4F0E7',
           badgeText: 'Verified Local Service'
         },
         status: 'draft',
@@ -173,23 +178,23 @@ function initStorage() {
       {
         id: 'camp-web-dev',
         title: 'New Service: Website Design for Small Businesses',
-        serviceCategory: 'Website Design & Development',
+        serviceCategory: 'Digital Solutions',
         targetAudience: 'Local Shop Owners, Doctors, Consultants & Entrepreneurs',
         goal: 'Lead Generation',
         aspectRatio: '1:1',
         headline: 'Give Your Business a Professional Website',
         hook: 'Stop losing customers to outdated pages or broken contact forms.',
-        bodyCopy: 'Little Big Help now builds clean, modern, and lightning-fast websites tailored for Sylhet businesses and service providers.\n\n• Mobile-optimized and responsive\n• Direct WhatsApp chat integration for instant customer inquiries\n• Fast delivery with transparent pricing\n• Optional monthly maintenance & updates\n\nLet\'s build a website you are proud to share.',
+        bodyCopy: 'Allora builds clean, modern, and lightning-fast websites tailored for Sylhet and Bangladesh-wide businesses and service providers.\n\n• Mobile-optimized and responsive\n• Direct WhatsApp chat integration for instant customer inquiries\n• Fast delivery with transparent BDT pricing\n• Optional monthly maintenance & updates\n\nLet\'s build a website you are proud to share.',
         callToAction: 'Chat on WhatsApp: +880 1865-383565 to discuss your website project.',
-        hashtags: ['#WebsiteDesignSylhet', '#LittleBigHelp', '#WebDevelopment', '#SylhetBusiness', '#GrowOnline'],
+        hashtags: ['#WebsiteDesignBangladesh', '#Allora', '#DigitalSolutions', '#SylhetBusiness', '#LifeMadeLighter'],
         graphicData: {
           bannerType: 'web_launch',
           headline: 'Modern Websites for Sylhet Businesses',
           subhead: 'Built fast. Designed for results. Easy maintenance.',
-          accentColor: '#28A745',
-          bgColor: '#1E293B',
-          textColor: '#FFFFFF',
-          badgeText: 'New Service Launch'
+          accentColor: '#B49A70',
+          bgColor: '#172C27',
+          textColor: '#F4F0E7',
+          badgeText: 'Digital Solutions'
         },
         status: 'draft',
         approval: {
@@ -228,6 +233,39 @@ function initStorage() {
 
   if (!fs.existsSync(INQUIRIES_FILE)) {
     writeJsonAtomic(INQUIRIES_FILE, []);
+  }
+
+  if (!fs.existsSync(REVIEWS_FILE)) {
+    writeJsonAtomic(REVIEWS_FILE, []);
+  }
+
+  if (!fs.existsSync(RECENT_WORK_FILE)) {
+    const nowIso = new Date().toISOString();
+    const defaultRecentWork = [
+      {
+        id: 'job-01',
+        jobNumber: 'JOB 01',
+        title: '[INSERT ACTUAL COMPLETED ERRAND]',
+        category: '[INSERT CATEGORY]',
+        description: '[INSERT FACTUAL DESCRIPTION]',
+        location: 'Sylhet, Bangladesh',
+        status: 'Completed',
+        imageUrl: '',
+        updatedAt: nowIso
+      },
+      {
+        id: 'job-02',
+        jobNumber: 'JOB 02',
+        title: '[INSERT ACTUAL COMPLETED ERRAND]',
+        category: '[INSERT CATEGORY]',
+        description: '[INSERT FACTUAL DESCRIPTION]',
+        location: 'Sylhet, Bangladesh',
+        status: 'Completed',
+        imageUrl: '',
+        updatedAt: nowIso
+      }
+    ];
+    writeJsonAtomic(RECENT_WORK_FILE, defaultRecentWork);
   }
 }
 
@@ -383,6 +421,165 @@ async function removeStoredInquiry(inquiryId) {
   }
 }
 
+async function getStoredReviews() {
+  if (firestoreDb) {
+    try {
+      const snap = await getDocs(collection(firestoreDb, 'customer_reviews'));
+      firestoreStatus.connected = true;
+      if (snap.docs.length > 0) {
+        const reviews = snap.docs.map(d => d.data());
+        reviews.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        writeJsonAtomic(REVIEWS_FILE, reviews);
+        return reviews;
+      } else {
+        const localReviews = readJson(REVIEWS_FILE) || [];
+        if (localReviews.length > 0) {
+          for (const rev of localReviews) {
+            await setDoc(doc(firestoreDb, 'customer_reviews', rev.id), rev).catch(() => {});
+          }
+        }
+        return localReviews;
+      }
+    } catch (err) {
+      console.warn('[Firestore] Error querying customer_reviews, using local cache:', err.message);
+    }
+  }
+  const local = readJson(REVIEWS_FILE) || [];
+  local.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  return local;
+}
+
+async function persistReview(review) {
+  const reviews = readJson(REVIEWS_FILE) || [];
+  const idx = reviews.findIndex(r => r.id === review.id);
+  if (idx >= 0) {
+    reviews[idx] = review;
+  } else {
+    reviews.unshift(review);
+  }
+  writeJsonAtomic(REVIEWS_FILE, reviews);
+
+  if (firestoreDb) {
+    try {
+      await setDoc(doc(firestoreDb, 'customer_reviews', review.id), review);
+      firestoreStatus.connected = true;
+    } catch (err) {
+      console.error(`[Firestore] Failed to persist review ${review.id}:`, err.message);
+    }
+  }
+  return review;
+}
+
+async function removeStoredReview(reviewId) {
+  let reviews = readJson(REVIEWS_FILE) || [];
+  reviews = reviews.filter(r => r.id !== reviewId);
+  writeJsonAtomic(REVIEWS_FILE, reviews);
+
+  if (firestoreDb) {
+    try {
+      await deleteDoc(doc(firestoreDb, 'customer_reviews', reviewId));
+      firestoreStatus.connected = true;
+    } catch (err) {
+      console.error(`[Firestore] Failed to delete review ${reviewId}:`, err.message);
+    }
+  }
+}
+
+async function getStoredRecentWork() {
+  if (firestoreDb) {
+    try {
+      const snap = await getDocs(collection(firestoreDb, 'recent_work'));
+      firestoreStatus.connected = true;
+      if (snap.docs.length > 0) {
+        const items = snap.docs.map(d => d.data());
+        items.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        writeJsonAtomic(RECENT_WORK_FILE, items);
+        return items;
+      } else {
+        const localWork = readJson(RECENT_WORK_FILE) || [];
+        if (localWork.length > 0) {
+          for (const item of localWork) {
+            await setDoc(doc(firestoreDb, 'recent_work', item.id), item).catch(() => {});
+          }
+        }
+        return localWork;
+      }
+    } catch (err) {
+      console.warn('[Firestore] Error querying recent_work, using local cache:', err.message);
+    }
+  }
+  const local = readJson(RECENT_WORK_FILE) || [];
+  local.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  return local;
+}
+
+async function persistRecentWorkItem(item) {
+  const items = readJson(RECENT_WORK_FILE) || [];
+  const idx = items.findIndex(w => w.id === item.id);
+  if (idx >= 0) {
+    items[idx] = item;
+  } else {
+    items.push(item);
+  }
+  items.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  writeJsonAtomic(RECENT_WORK_FILE, items);
+
+  if (firestoreDb) {
+    try {
+      await setDoc(doc(firestoreDb, 'recent_work', item.id), item);
+      firestoreStatus.connected = true;
+    } catch (err) {
+      console.error(`[Firestore] Failed to persist recent_work ${item.id}:`, err.message);
+    }
+  }
+  return item;
+}
+
+async function getStoredReputationConfig() {
+  const settings = readJson(SETTINGS_FILE) || {};
+  let config = settings.reputationConfig || null;
+  if (!config && firestoreDb) {
+    try {
+      const snap = await getDoc(doc(firestoreDb, 'settings', 'reputation'));
+      if (snap.exists()) {
+        config = snap.data();
+        settings.reputationConfig = config;
+        writeJsonAtomic(SETTINGS_FILE, settings);
+      }
+    } catch (err) {
+      console.warn('[Firestore] Notice loading reputation config:', err.message);
+    }
+  }
+  return {
+    googleLocationId: config?.googleLocationId || '',
+    googleReviewUrl: config?.googleReviewUrl || '',
+    trustpilotProfileUrl: config?.trustpilotProfileUrl || '',
+    trustpilotBusinessUnitId: config?.trustpilotBusinessUnitId || '',
+    trustpilotTemplateId: config?.trustpilotTemplateId || '',
+    trustpilotWidgetLocale: config?.trustpilotWidgetLocale || 'en-US',
+    trustpilotWidgetHeight: config?.trustpilotWidgetHeight || '240px',
+    trustpilotWidgetTheme: config?.trustpilotWidgetTheme || 'light',
+    trustpilotEnabled: Boolean(config?.trustpilotEnabled),
+    updatedAt: config?.updatedAt || null
+  };
+}
+
+async function persistReputationConfig(nextConfig) {
+  const settings = readJson(SETTINGS_FILE) || {};
+  settings.reputationConfig = nextConfig;
+  writeJsonAtomic(SETTINGS_FILE, settings);
+
+  if (firestoreDb) {
+    try {
+      await setDoc(doc(firestoreDb, 'settings', 'reputation'), nextConfig);
+      firestoreStatus.connected = true;
+    } catch (err) {
+      console.error('[Firestore] Failed to persist reputation config:', err.message);
+    }
+  }
+  return nextConfig;
+}
+
 // Timing-safe string comparison to protect against timing attacks
 function timingSafeCompare(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
@@ -489,6 +686,8 @@ app.get('/api/health', async (req, res) => {
 
   const campaigns = await getStoredCampaigns();
   const inquiries = await getStoredInquiries();
+  const reviews = await getStoredReviews();
+  const recentWork = await getStoredRecentWork();
   const settings = readJson(SETTINGS_FILE) || {};
 
   return res.json({
@@ -504,6 +703,9 @@ app.get('/api/health', async (req, res) => {
     storage: {
       campaignsOnline: campaigns.length,
       inquiriesOnline: inquiries.length,
+      reviewsOnline: reviews.length,
+      approvedReviewsOnline: reviews.filter(r => r.status === 'approved').length,
+      recentWorkOnline: recentWork.length,
       mode: firestoreDb ? 'firestore_persistent' : 'local_file'
     },
     credentialsConfigured: {
@@ -731,7 +933,7 @@ app.post('/api/auth/login', async (req, res) => {
     user: {
       email: normalizedEmail,
       role: 'Administrator',
-      name: 'Orgho (ALLORA Admin)'
+      name: 'Orgho (Allora Admin)'
     }
   });
 });
@@ -746,7 +948,7 @@ app.get('/api/auth/me', async (req, res) => {
     user: {
       email: session.email,
       role: 'Administrator',
-      name: 'Orgho (ALLORA Admin)'
+      name: 'Orgho (Allora Admin)'
     }
   });
 });
@@ -826,6 +1028,9 @@ app.post('/api/auth/change-passcode', requireAdmin, (req, res) => {
 app.get('/api/backup/export', requireAdmin, async (req, res) => {
   const campaigns = await getStoredCampaigns();
   const inquiries = await getStoredInquiries();
+  const reviews = await getStoredReviews();
+  const recentWork = await getStoredRecentWork();
+  const reputationConfig = await getStoredReputationConfig();
   const settings = readJson(SETTINGS_FILE) || {};
 
   // Omit sensitive secrets from export for safety
@@ -835,15 +1040,18 @@ app.get('/api/backup/export', requireAdmin, async (req, res) => {
     instagramAccountId: settings.instagramAccountId,
     metaAppId: settings.metaAppId,
     hasTokenConfigured: Boolean(settings.metaPageAccessToken),
-    timezone: settings.timezone
+    timezone: settings.timezone,
+    reputationConfig
   };
 
   const backupPackage = {
     exportedAt: new Date().toISOString(),
-    version: '1.1',
-    app: 'ALLORA Concierge & Marketing Workspace',
+    version: '1.2',
+    app: 'Allora Concierge & Marketing Workspace',
     campaigns,
     inquiries,
+    reviews,
+    recentWork,
     settings: safeSettings
   };
 
@@ -882,7 +1090,39 @@ app.post('/api/backup/restore', requireAdmin, async (req, res) => {
   });
 });
 
-// ----------------- GEMINI AI GENERATION -----------------
+// ----------------- GEMINI AI GENERATION (Server-Side) -----------------
+function getServerGeminiClient() {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build'
+      }
+    }
+  });
+}
+
+async function generateGeminiContentWithRetry(ai, params, maxRetries = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (err) {
+      lastError = err;
+      const status = err?.status;
+      const retryable = status === 429 || status === 503 || status === 500 || !status;
+      if (!retryable || attempt === maxRetries) {
+        throw err;
+      }
+      const delayMs = 400 * Math.pow(2, attempt - 1);
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+  }
+  throw lastError;
+}
+
 app.post('/api/gemini/generate-campaign', requireAdmin, async (req, res) => {
   try {
     const {
@@ -894,24 +1134,15 @@ app.post('/api/gemini/generate-campaign', requireAdmin, async (req, res) => {
       language
     } = req.body;
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    const ai = getServerGeminiClient();
+    if (!ai) {
       return res.status(500).json({
-        error: 'GEMINI_API_KEY is not configured on the server environment. Please set GEMINI_API_KEY in your server configuration.'
+        error: 'Gemini API key is not configured on the server. Please check your API key in Settings > Secrets.'
       });
     }
 
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build'
-        }
-      }
-    });
-
     const prompt = `
-You are the senior brand strategist and copywriter for "ALLORA", a professional personal assistance, local concierge, business solutions, and digital solutions service headquartered in Sylhet, Bangladesh.
+You are the senior brand strategist and copywriter for "Allora" (always written "Allora"), a professional personal assistance, local concierge, business solutions, and digital solutions service headquartered in Sylhet, Bangladesh.
 Tagline: "Life, made lighter."
 Supporting brand statement: "Thoughtful assistance. Everyday convenience. Exceptional care."
 Brand personality: sophisticated, trustworthy, approachable, modern, thoughtful, professional, international. Premium in presentation, accessible in transparent BDT pricing. Never sound like a cheap courier company and never make unverified guarantees or claim nationwide physical availability.
@@ -963,25 +1194,38 @@ Return ONLY a valid JSON object matching this structure:
 }
 `;
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+    const response = await generateGeminiContentWithRetry(ai, {
+      model: 'gemini-4-hydrogen',
       contents: prompt,
       config: {
         responseMimeType: 'application/json'
       }
     });
 
-    const text = response.text;
-    if (!text) {
+    const rawText = (response.text || '').trim();
+    if (!rawText) {
       throw new Error('Empty response received from Gemini model.');
     }
 
-    const parsed = JSON.parse(text);
+    const cleanedJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    const parsed = JSON.parse(cleanedJson);
     return res.json({ success: true, data: parsed });
   } catch (err) {
     console.error('Gemini generation error:', err);
-    return res.status(500).json({
-      error: 'Failed to generate campaign content: ' + (err.message || 'Unknown error')
+    const status = err?.status && Number.isInteger(err.status) ? err.status : 500;
+    const msg = String(err?.message || 'Unknown error');
+    if (status === 400 || status === 403 || msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED')) {
+      return res.status(status).json({
+        error: 'The Gemini API key appears invalid or lacks permission. Please verify your API key in Settings > Secrets.'
+      });
+    }
+    if (status === 429 || msg.includes('RESOURCE_EXHAUSTED')) {
+      return res.status(429).json({
+        error: 'Gemini API rate limit or quota exceeded. Please try again shortly or check your quota in Settings > Secrets.'
+      });
+    }
+    return res.status(status >= 400 && status < 600 ? status : 500).json({
+      error: 'Failed to generate campaign content: ' + msg
     });
   }
 });
@@ -1015,7 +1259,7 @@ app.post('/api/campaigns', requireAdmin, async (req, res) => {
     callToAction: req.body.callToAction || '',
     hashtags: req.body.hashtags || [],
     graphicData: req.body.graphicData || {
-      headline: req.body.headline || 'ALLORA',
+      headline: req.body.headline || 'Allora',
       subhead: 'Life, made lighter.',
       accentColor: '#B49A70',
       bgColor: '#172C27',
@@ -1325,6 +1569,833 @@ app.delete('/api/inquiries/:id', requireAdmin, async (req, res) => {
   }
   await removeStoredInquiry(req.params.id);
   return res.json({ success: true, message: 'Inquiry deleted' });
+});
+
+// ----------------- CUSTOMER REPUTATION, REVIEWS & RECENT WORK PORTFOLIO -----------------
+const VALID_REVIEW_CATEGORIES = [
+  'Local Assistance',
+  'Errands & Deliveries',
+  'Arranged Transport',
+  'Website Design & Development',
+  'Other Services',
+  'Personal Concierge',
+  'Business Solutions',
+  'Digital Solutions'
+];
+const VALID_REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'hidden'];
+
+// Anti-spam rate limiting map (IP -> array of timestamps)
+const reviewRateLimiter = new Map();
+const REVIEW_RATE_WINDOW_MS = 15 * 60 * 1000;
+const MAX_REVIEWS_PER_WINDOW = 5;
+
+// Transient external review caches (never persisted publicly)
+const googleReviewsCache = { fetchedAt: 0, data: null, ttlMs: 60 * 60 * 1000 }; // 1h
+const trustpilotApiCache = { fetchedAt: 0, data: null, ttlMs: 24 * 60 * 60 * 1000 }; // 24h refresh
+
+function normalizePhoneDigits(val) {
+  return String(val || '').replace(/[^\d]/g, '');
+}
+
+async function findCompletedInquiryMatches(contactInfo, customerName) {
+  const inquiries = await getStoredInquiries();
+  const completedInquiries = inquiries.filter(i => i.status === 'completed');
+  if (completedInquiries.length === 0) return [];
+
+  const cleanContact = String(contactInfo || '').trim().toLowerCase();
+  const contactDigits = normalizePhoneDigits(cleanContact);
+  const cleanName = String(customerName || '').trim().toLowerCase();
+
+  return completedInquiries.filter(inq => {
+    const inqEmail = String(inq.email || '').trim().toLowerCase();
+    const inqPhoneDigits = normalizePhoneDigits(inq.whatsappNumber);
+    const inqName = String(inq.customerName || '').trim().toLowerCase();
+
+    if (cleanContact && inqEmail && cleanContact === inqEmail) return true;
+    if (contactDigits.length >= 8 && inqPhoneDigits.length >= 8) {
+      const suffixA = contactDigits.slice(-10);
+      const suffixB = inqPhoneDigits.slice(-10);
+      if (suffixA === suffixB) return true;
+    }
+    if (cleanName && inqName && cleanName === inqName && !cleanContact) return false; // Require verifiable contact match for automated match
+    return false;
+  });
+}
+
+function buildPublicDisplayName(customerName, displayPermission, verifiedCustomer) {
+  if (!displayPermission) {
+    return verifiedCustomer ? 'Verified Customer' : 'Allora Customer';
+  }
+  const firstToken = String(customerName || '').trim().split(/\s+/)[0] || 'Allora Customer';
+  return firstToken.slice(0, 60);
+}
+
+function sanitizeReviewForPublic(review) {
+  const displayPermission = Boolean(review.displayPermission);
+  const verifiedCustomer = Boolean(review.verifiedCustomer);
+  const displayName = buildPublicDisplayName(
+    review.displayName || review.customerName,
+    displayPermission,
+    verifiedCustomer
+  );
+
+  return {
+    id: review.id,
+    displayName,
+    serviceCategory: review.serviceCategory,
+    rating: Number(review.rating),
+    reviewText: review.reviewText,
+    verifiedCustomer,
+    displayPermission,
+    createdAt: review.createdAt
+  };
+}
+
+function summarizeAlloraReviews(allReviews) {
+  const approved = allReviews.filter(r => r.status === 'approved');
+  const distribution = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  let sum = 0;
+  approved.forEach(r => {
+    const rating = Math.min(5, Math.max(1, parseInt(r.rating, 10) || 5));
+    distribution[rating] = (distribution[rating] || 0) + 1;
+    sum += rating;
+  });
+  const totalApproved = approved.length;
+  const averageRating = totalApproved > 0 ? Number((sum / totalApproved).toFixed(1)) : null;
+  return { averageRating, totalApproved, distribution };
+}
+
+function isSafeExternalUrl(urlStr) {
+  if (!urlStr || typeof urlStr !== 'string') return false;
+  const trimmed = urlStr.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch (_) {
+    return false;
+  }
+}
+
+async function fetchGoogleReviewsStatus(repConfig) {
+  const clientId = (process.env.GOOGLE_GBP_CLIENT_ID || '').trim();
+  const clientSecret = (process.env.GOOGLE_GBP_CLIENT_SECRET || '').trim();
+  const refreshToken = (process.env.GOOGLE_GBP_REFRESH_TOKEN || '').trim();
+  const accountId = (process.env.GOOGLE_GBP_ACCOUNT_ID || '').trim();
+  const locationId = (process.env.GOOGLE_GBP_LOCATION_ID || repConfig.googleLocationId || '').trim();
+  const reviewUrl = isSafeExternalUrl(repConfig.googleReviewUrl) ? repConfig.googleReviewUrl.trim() : '';
+
+  const hasOAuthCreds = Boolean(clientId && clientSecret && refreshToken && accountId && locationId);
+
+  if (!hasOAuthCreds) {
+    return {
+      configured: Boolean(reviewUrl || locationId),
+      apiActive: false,
+      integrationStatus: reviewUrl ? 'link_only' : 'pending_setup',
+      locationId: locationId || null,
+      reviewUrl: reviewUrl || null,
+      overallRating: null,
+      totalReviewCount: null,
+      recentReviews: []
+    };
+  }
+
+  const now = Date.now();
+  if (googleReviewsCache.data && now - googleReviewsCache.fetchedAt < googleReviewsCache.ttlMs) {
+    return {
+      ...googleReviewsCache.data,
+      locationId,
+      reviewUrl: reviewUrl || googleReviewsCache.data.reviewUrl || null
+    };
+  }
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        refresh_token: refreshToken,
+        grant_type: 'refresh_token'
+      })
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      throw new Error(tokenData.error_description || 'Google OAuth token exchange failed');
+    }
+
+    const gbpUrl = `https://mybusiness.googleapis.com/v4/accounts/${encodeURIComponent(accountId)}/locations/${encodeURIComponent(locationId)}/reviews?pageSize=6`;
+    const revRes = await fetch(gbpUrl, {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    const revData = await revRes.json();
+    if (!revRes.ok || revData.error) {
+      throw new Error(revData.error?.message || `Google Business Profile API HTTP ${revRes.status}`);
+    }
+
+    const starMap = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
+    const mapped = (Array.isArray(revData.reviews) ? revData.reviews : []).slice(0, 6).map(r => ({
+      reviewId: r.reviewId || r.name || 'gbp',
+      authorName: r.reviewer?.displayName || 'Google Reviewer',
+      rating: starMap[r.starRating] || 5,
+      comment: r.comment || '',
+      createTime: r.createTime || r.updateTime || null
+    }));
+
+    const result = {
+      configured: true,
+      apiActive: true,
+      integrationStatus: 'connected',
+      locationId,
+      reviewUrl: reviewUrl || null,
+      overallRating: typeof revData.averageRating === 'number' ? Number(revData.averageRating.toFixed(1)) : null,
+      totalReviewCount: typeof revData.totalReviewCount === 'number' ? revData.totalReviewCount : mapped.length,
+      recentReviews: mapped
+    };
+
+    googleReviewsCache.fetchedAt = now;
+    googleReviewsCache.data = result;
+    return result;
+  } catch (err) {
+    console.warn('[Google Reviews API] Graceful fallback engaged:', err.message);
+    return {
+      configured: Boolean(reviewUrl || locationId),
+      apiActive: false,
+      integrationStatus: reviewUrl ? 'link_only' : 'pending_setup',
+      locationId: locationId || null,
+      reviewUrl: reviewUrl || null,
+      overallRating: null,
+      totalReviewCount: null,
+      recentReviews: []
+    };
+  }
+}
+
+async function fetchTrustpilotStatus(repConfig) {
+  const apiKey = (process.env.TRUSTPILOT_API_KEY || '').trim();
+  const buId = (repConfig.trustpilotBusinessUnitId || process.env.TRUSTPILOT_BUSINESS_UNIT_ID || '').trim();
+  const templateId = (repConfig.trustpilotTemplateId || '').trim();
+  const profileUrl = isSafeExternalUrl(repConfig.trustpilotProfileUrl) ? repConfig.trustpilotProfileUrl.trim() : '';
+
+  const baseState = {
+    configured: Boolean(repConfig.trustpilotEnabled && ((buId && templateId) || profileUrl)),
+    widgetConfigured: Boolean(repConfig.trustpilotEnabled && buId && templateId),
+    profileUrl: profileUrl || null,
+    businessUnitId: buId || null,
+    templateId: templateId || null,
+    widgetLocale: repConfig.trustpilotWidgetLocale || 'en-US',
+    widgetHeight: repConfig.trustpilotWidgetHeight || '240px',
+    widgetTheme: repConfig.trustpilotWidgetTheme || 'light',
+    apiActive: false,
+    trustScore: null,
+    totalReviewCount: null,
+    reviews: []
+  };
+
+  if (!apiKey || !buId) {
+    return baseState;
+  }
+
+  const now = Date.now();
+  if (trustpilotApiCache.data && now - trustpilotApiCache.fetchedAt < trustpilotApiCache.ttlMs) {
+    return {
+      ...baseState,
+      ...trustpilotApiCache.data,
+      configured: true
+    };
+  }
+
+  try {
+    const unitRes = await fetch(`https://api.trustpilot.com/v1/business-units/${encodeURIComponent(buId)}`, {
+      headers: { apikey: apiKey }
+    });
+    const unitData = await unitRes.json();
+    if (!unitRes.ok) {
+      throw new Error(unitData.message || `Trustpilot API HTTP ${unitRes.status}`);
+    }
+
+    const revRes = await fetch(`https://api.trustpilot.com/v1/business-units/${encodeURIComponent(buId)}/reviews?perPage=6`, {
+      headers: { apikey: apiKey }
+    });
+    const revData = await revRes.json().catch(() => ({}));
+
+    const apiPayload = {
+      apiActive: true,
+      trustScore: typeof unitData.score?.trustScore === 'number' ? Number(unitData.score.trustScore.toFixed(1)) : null,
+      totalReviewCount: typeof unitData.numberOfReviews?.total === 'number' ? unitData.numberOfReviews.total : null,
+      reviews: (Array.isArray(revData.reviews) ? revData.reviews : []).slice(0, 6).map(r => ({
+        id: r.id,
+        consumerName: r.consumer?.displayName || 'Trustpilot Reviewer',
+        stars: r.stars || 5,
+        title: r.title || '',
+        text: r.text || '',
+        createdAt: r.createdAt || null
+      }))
+    };
+
+    trustpilotApiCache.fetchedAt = now;
+    trustpilotApiCache.data = apiPayload;
+    return {
+      ...baseState,
+      ...apiPayload,
+      configured: true
+    };
+  } catch (err) {
+    console.warn('[Trustpilot API] Graceful fallback engaged:', err.message);
+    return baseState;
+  }
+}
+
+async function getOfficialBrandAssets() {
+  const imgDir = path.join(__dirname, 'assets', 'images');
+  const findFirst = (candidates) => candidates.find((name) => fs.existsSync(path.join(imgDir, name))) || null;
+
+  const logoWebp = findFirst(['allora-logo.webp']);
+  const logoFallback = findFirst(['allora-logo.png', 'allora-logo.jpg', 'allora-logo.jpeg']);
+  const bannerWebp = findFirst(['allora-banner.webp']);
+  const bannerMobileWebp = findFirst(['allora-banner-960w.webp']);
+  const bannerFallback = findFirst(['allora-banner.jpg', 'allora-banner.jpeg', 'allora-banner.png']);
+
+  const logoFile = logoWebp || logoFallback;
+  const bannerFile = bannerWebp || bannerFallback;
+
+  const probeSize = async (fileName) => {
+    if (!fileName) return null;
+    try {
+      const { stdout } = await execFileAsync('identify', ['-format', '%w %h', path.join(imgDir, fileName)]);
+      const [w, h] = stdout.trim().split(/\s+/).map(Number);
+      if (w > 0 && h > 0) return { width: w, height: h };
+    } catch (_) {}
+    return null;
+  };
+
+  const [logoSize, bannerSize] = await Promise.all([probeSize(logoFile), probeSize(bannerFile)]);
+
+  return {
+    logo: {
+      uploaded: Boolean(logoFile),
+      webpUrl: logoWebp ? `/assets/images/${logoWebp}` : null,
+      fallbackUrl: logoFallback ? `/assets/images/${logoFallback}` : '/assets/images/allora-logo-crest.webp',
+      width: logoSize?.width || 120,
+      height: logoSize?.height || 120
+    },
+    banner: {
+      uploaded: Boolean(bannerFile),
+      webpUrl: bannerWebp ? `/assets/images/${bannerWebp}` : null,
+      mobileWebpUrl: bannerMobileWebp ? `/assets/images/${bannerMobileWebp}` : null,
+      fallbackUrl: bannerFallback ? `/assets/images/${bannerFallback}` : null,
+      width: bannerSize?.width || null,
+      height: bannerSize?.height || null
+    }
+  };
+}
+
+// Public Brand Assets discovery (serves uploaded official Allora logo/banner metadata)
+app.get('/api/brand-assets', async (req, res) => {
+  try {
+    const assets = await getOfficialBrandAssets();
+    return res.json({ success: true, assets });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'Failed to inspect brand assets.' });
+  }
+});
+
+// Admin POST /api/admin/brand-assets — optimizes uploaded official logo/banner while preserving proportions
+app.post('/api/admin/brand-assets', requireAdmin, async (req, res) => {
+  try {
+    const assetType = String(req.body?.assetType || '').trim();
+    const dataUrl = String(req.body?.dataUrl || '').trim();
+
+    if (!['logo', 'banner'].includes(assetType)) {
+      return res.status(400).json({ success: false, error: 'assetType must be "logo" or "banner".' });
+    }
+
+    const match = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/i.exec(dataUrl);
+    if (!match) {
+      return res.status(400).json({ success: false, error: 'Please upload a valid PNG, JPG, or WebP image.' });
+    }
+
+    const mimeSubtype = match[1].toLowerCase() === 'jpg' ? 'jpeg' : match[1].toLowerCase();
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length > 15 * 1024 * 1024) {
+      return res.status(400).json({ success: false, error: 'Uploaded image exceeds 15 MB limit.' });
+    }
+
+    const imgDir = path.join(__dirname, 'assets', 'images');
+    if (!fs.existsSync(imgDir)) fs.mkdirSync(imgDir, { recursive: true });
+
+    const ext = mimeSubtype === 'jpeg' ? 'jpg' : mimeSubtype;
+    const baseName = assetType === 'logo' ? 'allora-logo' : 'allora-banner';
+    const rawTmp = path.join(imgDir, `.${baseName}.upload.${ext}`);
+    fs.writeFileSync(rawTmp, buffer);
+
+    try {
+      const maxWidth = assetType === 'logo' ? 512 : 1920;
+      const webpOut = path.join(imgDir, `${baseName}.webp`);
+      const fallbackExt = mimeSubtype === 'png' ? 'png' : 'jpg';
+      const fallbackOut = path.join(imgDir, `${baseName}.${fallbackExt}`);
+
+      // Clean older fallback extensions for the same slot
+      for (const oldExt of ['png', 'jpg', 'jpeg']) {
+        const oldPath = path.join(imgDir, `${baseName}.${oldExt}`);
+        if (oldPath !== fallbackOut && fs.existsSync(oldPath)) {
+          fs.unlinkSync(oldPath);
+        }
+      }
+
+      // Generate WebP preserving exact aspect ratio ('>' shrinks only if larger than maxWidth, zero cropping)
+      await execFileAsync('convert', [
+        rawTmp,
+        '-strip',
+        '-auto-orient',
+        '-resize',
+        `${maxWidth}x>`,
+        '-quality',
+        assetType === 'logo' ? '90' : '84',
+        '-define',
+        'webp:method=6',
+        webpOut
+      ]);
+
+      if (assetType === 'banner') {
+        await execFileAsync('convert', [
+          rawTmp,
+          '-strip',
+          '-auto-orient',
+          '-resize',
+          '960x>',
+          '-quality',
+          '82',
+          '-define',
+          'webp:method=6',
+          path.join(imgDir, 'allora-banner-960w.webp')
+        ]);
+      }
+
+      // Optimize fallback PNG/JPEG preserving proportions & visual fidelity
+      if (fallbackExt === 'png') {
+        await execFileAsync('convert', [
+          rawTmp,
+          '-strip',
+          '-auto-orient',
+          '-resize',
+          `${maxWidth}x>`,
+          '-define',
+          'png:compression-level=9',
+          fallbackOut
+        ]);
+      } else {
+        await execFileAsync('convert', [
+          rawTmp,
+          '-strip',
+          '-auto-orient',
+          '-resize',
+          `${maxWidth}x>`,
+          '-interlace',
+          'Plane',
+          '-sampling-factor',
+          '4:2:0',
+          '-quality',
+          '84',
+          fallbackOut
+        ]);
+      }
+    } finally {
+      if (fs.existsSync(rawTmp)) fs.unlinkSync(rawTmp);
+    }
+
+    const assets = await getOfficialBrandAssets();
+    return res.json({
+      success: true,
+      message: `Official Allora ${assetType} uploaded and optimized cleanly while preserving proportions.`,
+      assets
+    });
+  } catch (err) {
+    console.error('[Brand Assets] Upload/optimize error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to optimize uploaded brand image: ' + err.message });
+  }
+});
+
+// Public unified reputation summary (homepage preview + reviews page header)
+app.get('/api/reputation/summary', async (req, res) => {
+  try {
+    const [allReviews, repConfig, brandAssets] = await Promise.all([
+      getStoredReviews(),
+      getStoredReputationConfig(),
+      getOfficialBrandAssets()
+    ]);
+
+    const approved = allReviews.filter(r => r.status === 'approved');
+    const summary = summarizeAlloraReviews(allReviews);
+    const latestReviews = approved.slice(0, 3).map(sanitizeReviewForPublic);
+
+    const [google, trustpilot] = await Promise.all([
+      fetchGoogleReviewsStatus(repConfig),
+      fetchTrustpilotStatus(repConfig)
+    ]);
+
+    return res.json({
+      success: true,
+      allora: {
+        ...summary,
+        latestReviews
+      },
+      google,
+      trustpilot,
+      brandAssets
+    });
+  } catch (err) {
+    console.error('[Reputation] Summary error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to load reputation summary.' });
+  }
+});
+
+// Public GET /api/reviews — returns approved reviews ONLY, private fields stripped
+app.get('/api/reviews', async (req, res) => {
+  try {
+    const allReviews = await getStoredReviews();
+    const summary = summarizeAlloraReviews(allReviews);
+
+    let approved = allReviews.filter(r => r.status === 'approved');
+
+    const categoryFilter = req.query.category ? String(req.query.category).trim() : '';
+    const ratingFilter = req.query.rating ? parseInt(String(req.query.rating), 10) : 0;
+    const limitParam = req.query.limit ? parseInt(String(req.query.limit), 10) : 0;
+
+    if (categoryFilter && categoryFilter !== 'all') {
+      approved = approved.filter(r => r.serviceCategory === categoryFilter);
+    }
+    if (ratingFilter >= 1 && ratingFilter <= 5) {
+      approved = approved.filter(r => Number(r.rating) === ratingFilter);
+    }
+
+    const sliced = limitParam > 0 ? approved.slice(0, limitParam) : approved;
+    const sanitized = sliced.map(sanitizeReviewForPublic);
+
+    return res.json({
+      success: true,
+      reviews: sanitized,
+      summary
+    });
+  } catch (err) {
+    console.error('[Reviews] Public read error:', err);
+    return res.status(500).json({ success: false, error: 'Unable to load customer reviews.' });
+  }
+});
+
+// Public POST /api/reviews — always persists with status: 'pending', verifiedCustomer: false
+app.post('/api/reviews', async (req, res) => {
+  try {
+    // Honeypot anti-spam trap
+    if (req.body?.websiteUrl && String(req.body.websiteUrl).trim() !== '') {
+      return res.status(400).json({ success: false, error: 'Invalid submission.' });
+    }
+
+    // Rate limiting by IP
+    const clientIp = req.ip || req.connection?.remoteAddress || 'unknown';
+    const nowMs = Date.now();
+    const ipTimestamps = (reviewRateLimiter.get(clientIp) || []).filter(ts => nowMs - ts < REVIEW_RATE_WINDOW_MS);
+    if (ipTimestamps.length >= MAX_REVIEWS_PER_WINDOW) {
+      return res.status(429).json({
+        success: false,
+        error: 'Too many review submissions from your network recently. Please wait a few minutes before submitting again.'
+      });
+    }
+
+    const customerName = clampString(req.body?.customerName, 120);
+    const serviceCategory = clampString(req.body?.serviceCategory, 100);
+    const ratingNum = parseInt(req.body?.rating, 10);
+    const reviewText = clampString(req.body?.reviewText, 2000);
+    const rawContact = clampString(req.body?.contactInformation, 160);
+    const contactInformation = rawContact || null;
+    const displayPermission = req.body?.displayPermission !== undefined ? Boolean(req.body.displayPermission) : true;
+
+    if (!customerName) {
+      return res.status(400).json({ success: false, error: 'Customer name is required.' });
+    }
+    if (!serviceCategory || !VALID_REVIEW_CATEGORIES.includes(serviceCategory)) {
+      return res.status(400).json({ success: false, error: 'Please select a valid Allora service category.' });
+    }
+    if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+      return res.status(400).json({ success: false, error: 'Please provide a star rating between 1 and 5.' });
+    }
+    if (!reviewText || reviewText.length < 5) {
+      return res.status(400).json({ success: false, error: 'Please write at least 5 characters of feedback.' });
+    }
+
+    // Duplicate spam check within 1 hour
+    const existingReviews = await getStoredReviews();
+    const oneHourAgo = nowMs - 60 * 60 * 1000;
+    const normalizedText = reviewText.toLowerCase();
+    const normalizedName = customerName.toLowerCase();
+    const isDuplicate = existingReviews.some(r => {
+      const rTime = new Date(r.createdAt || 0).getTime();
+      return rTime > oneHourAgo
+        && String(r.customerName || '').trim().toLowerCase() === normalizedName
+        && String(r.reviewText || '').trim().toLowerCase() === normalizedText;
+    });
+    if (isDuplicate) {
+      return res.status(409).json({
+        success: false,
+        error: 'A matching review was already submitted recently and is awaiting verification.'
+      });
+    }
+
+    const matchedInquiries = await findCompletedInquiryMatches(contactInformation, customerName);
+    const nowIso = new Date().toISOString();
+    const reviewDoc = {
+      id: 'rev-' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
+      customerName,
+      displayName: buildPublicDisplayName(customerName, displayPermission, false),
+      serviceCategory,
+      rating: ratingNum,
+      reviewText,
+      contactInformation,
+      verifiedCustomer: false,
+      hasMatchingCompletedRecord: matchedInquiries.length > 0,
+      matchedInquiryId: matchedInquiries[0]?.id || null,
+      displayPermission,
+      status: 'pending',
+      adminNotes: '',
+      reviewedBy: null,
+      approvedAt: null,
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+
+    await persistReview(reviewDoc);
+    ipTimestamps.push(nowMs);
+    reviewRateLimiter.set(clientIp, ipTimestamps);
+
+    return res.status(201).json({
+      success: true,
+      reviewId: reviewDoc.id,
+      status: 'pending',
+      message: 'Thank you for sharing your experience with Allora! Your review has been received and will be published after verification.'
+    });
+  } catch (err) {
+    console.error('[Reviews] Submission error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to submit review. Please try again.' });
+  }
+});
+
+// Admin GET /api/admin/reviews
+app.get('/api/admin/reviews', requireAdmin, async (req, res) => {
+  try {
+    const reviews = await getStoredReviews();
+    const counts = {
+      total: reviews.length,
+      pending: reviews.filter(r => r.status === 'pending').length,
+      approved: reviews.filter(r => r.status === 'approved').length,
+      rejected: reviews.filter(r => r.status === 'rejected').length,
+      hidden: reviews.filter(r => r.status === 'hidden').length
+    };
+    return res.json({ success: true, reviews, counts, storage: firestoreStatus });
+  } catch (err) {
+    console.error('[Admin Reviews] Fetch error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to fetch customer reviews.' });
+  }
+});
+
+// Admin PATCH /api/admin/reviews/:id (Moderate status + verified badge)
+app.patch('/api/admin/reviews/:id', requireAdmin, async (req, res) => {
+  try {
+    const reviews = await getStoredReviews();
+    const idx = reviews.findIndex(r => r.id === req.params.id);
+    if (idx === -1) {
+      return res.status(404).json({ success: false, error: 'Review not found' });
+    }
+
+    const existing = reviews[idx];
+    const nextStatus = req.body?.status !== undefined ? String(req.body.status).trim() : existing.status;
+    if (!VALID_REVIEW_STATUSES.includes(nextStatus)) {
+      return res.status(400).json({
+        success: false,
+        error: `Invalid review status. Allowed: ${VALID_REVIEW_STATUSES.join(', ')}`
+      });
+    }
+
+    const nextDisplayPermission = req.body?.displayPermission !== undefined
+      ? Boolean(req.body.displayPermission)
+      : Boolean(existing.displayPermission);
+
+    let nextVerified = existing.verifiedCustomer;
+    if (req.body?.verifiedCustomer !== undefined) {
+      const requestedVerify = Boolean(req.body.verifiedCustomer);
+      if (requestedVerify) {
+        const matches = await findCompletedInquiryMatches(existing.contactInformation, existing.customerName);
+        if (matches.length === 0 && !existing.hasMatchingCompletedRecord) {
+          return res.status(400).json({
+            success: false,
+            error: 'Cannot assign Verified Customer badge: no matching completed service inquiry was found for this customer contact.'
+          });
+        }
+        nextVerified = true;
+      } else {
+        nextVerified = false;
+      }
+    }
+
+    const nextNotes = req.body?.adminNotes !== undefined
+      ? clampString(req.body.adminNotes, 1000)
+      : (existing.adminNotes || '');
+
+    const nowIso = new Date().toISOString();
+    const updated = {
+      ...existing,
+      status: nextStatus,
+      verifiedCustomer: nextVerified,
+      displayPermission: nextDisplayPermission,
+      displayName: buildPublicDisplayName(existing.customerName, nextDisplayPermission, nextVerified),
+      adminNotes: nextNotes,
+      reviewedBy: req.adminSession.email,
+      approvedAt: nextStatus === 'approved' ? (existing.approvedAt || nowIso) : existing.approvedAt,
+      updatedAt: nowIso
+    };
+
+    await persistReview(updated);
+    return res.json({ success: true, review: updated });
+  } catch (err) {
+    console.error('[Admin Reviews] Moderation error:', err);
+    return res.status(500).json({ success: false, error: 'Failed to update review.' });
+  }
+});
+
+// Admin DELETE /api/admin/reviews/:id
+app.delete('/api/admin/reviews/:id', requireAdmin, async (req, res) => {
+  const reviews = await getStoredReviews();
+  const exists = reviews.some(r => r.id === req.params.id);
+  if (!exists) {
+    return res.status(404).json({ success: false, error: 'Review not found' });
+  }
+  await removeStoredReview(req.params.id);
+  return res.json({ success: true, message: 'Review deleted.' });
+});
+
+// Public GET /api/recent-work
+app.get('/api/recent-work', async (req, res) => {
+  try {
+    const items = await getStoredRecentWork();
+    return res.json({ success: true, items: items.slice(0, 2) });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: 'Unable to load recent work.' });
+  }
+});
+
+// Admin GET & PUT /api/admin/recent-work
+app.get('/api/admin/recent-work', requireAdmin, async (req, res) => {
+  const items = await getStoredRecentWork();
+  return res.json({ success: true, items });
+});
+
+app.put('/api/admin/recent-work/:id', requireAdmin, async (req, res) => {
+  const workId = String(req.params.id || '').trim();
+  if (!['job-01', 'job-02'].includes(workId)) {
+    return res.status(400).json({ success: false, error: 'Invalid recent work ID. Must be job-01 or job-02.' });
+  }
+
+  const items = await getStoredRecentWork();
+  const existing = items.find(w => w.id === workId) || {
+    id: workId,
+    jobNumber: workId === 'job-01' ? 'JOB 01' : 'JOB 02',
+    location: 'Sylhet, Bangladesh',
+    status: 'Completed'
+  };
+
+  const title = clampString(req.body?.title, 180);
+  const category = clampString(req.body?.category, 100);
+  const description = clampString(req.body?.description, 1200);
+  const location = clampString(req.body?.location, 160) || 'Sylhet, Bangladesh';
+  const status = clampString(req.body?.status, 40) || 'Completed';
+  const rawImageUrl = clampString(req.body?.imageUrl, 500);
+  const imageUrl = (rawImageUrl && (rawImageUrl.startsWith('https://') || rawImageUrl.startsWith('/') || rawImageUrl.startsWith('assets/')))
+    ? rawImageUrl
+    : '';
+
+  if (!title || !category || !description) {
+    return res.status(400).json({ success: false, error: 'Title, category, and description are required.' });
+  }
+
+  const updated = {
+    id: workId,
+    jobNumber: existing.jobNumber || (workId === 'job-01' ? 'JOB 01' : 'JOB 02'),
+    title,
+    category,
+    description,
+    location,
+    status,
+    imageUrl,
+    updatedAt: new Date().toISOString()
+  };
+
+  await persistRecentWorkItem(updated);
+  return res.json({ success: true, item: updated });
+});
+
+// Admin GET & POST /api/admin/reputation-config
+app.get('/api/admin/reputation-config', requireAdmin, async (req, res) => {
+  const config = await getStoredReputationConfig();
+  return res.json({
+    success: true,
+    config,
+    envStatus: {
+      googleOAuthConfigured: Boolean(
+        process.env.GOOGLE_GBP_CLIENT_ID &&
+        process.env.GOOGLE_GBP_CLIENT_SECRET &&
+        process.env.GOOGLE_GBP_REFRESH_TOKEN &&
+        process.env.GOOGLE_GBP_ACCOUNT_ID &&
+        (process.env.GOOGLE_GBP_LOCATION_ID || config.googleLocationId)
+      ),
+      trustpilotApiConfigured: Boolean(
+        process.env.TRUSTPILOT_API_KEY &&
+        (process.env.TRUSTPILOT_BUSINESS_UNIT_ID || config.trustpilotBusinessUnitId)
+      )
+    }
+  });
+});
+
+app.post('/api/admin/reputation-config', requireAdmin, async (req, res) => {
+  const current = await getStoredReputationConfig();
+  const googleLocationId = clampString(req.body?.googleLocationId, 180);
+  const rawGoogleUrl = clampString(req.body?.googleReviewUrl, 500);
+  const rawTrustpilotUrl = clampString(req.body?.trustpilotProfileUrl, 500);
+  const trustpilotBusinessUnitId = clampString(req.body?.trustpilotBusinessUnitId, 120);
+  const trustpilotTemplateId = clampString(req.body?.trustpilotTemplateId, 120);
+  const trustpilotWidgetLocale = clampString(req.body?.trustpilotWidgetLocale, 24) || 'en-US';
+  const trustpilotWidgetHeight = clampString(req.body?.trustpilotWidgetHeight, 24) || '240px';
+  const trustpilotWidgetTheme = ['light', 'dark'].includes(req.body?.trustpilotWidgetTheme)
+    ? req.body.trustpilotWidgetTheme
+    : 'light';
+  const trustpilotEnabled = Boolean(req.body?.trustpilotEnabled);
+
+  if (rawGoogleUrl && !isSafeExternalUrl(rawGoogleUrl)) {
+    return res.status(400).json({ success: false, error: 'Google Review URL must start with https:// or http://' });
+  }
+  if (rawTrustpilotUrl && !isSafeExternalUrl(rawTrustpilotUrl)) {
+    return res.status(400).json({ success: false, error: 'Trustpilot Profile URL must start with https:// or http://' });
+  }
+
+  const nextConfig = {
+    ...current,
+    googleLocationId,
+    googleReviewUrl: rawGoogleUrl,
+    trustpilotProfileUrl: rawTrustpilotUrl,
+    trustpilotBusinessUnitId,
+    trustpilotTemplateId,
+    trustpilotWidgetLocale,
+    trustpilotWidgetHeight,
+    trustpilotWidgetTheme,
+    trustpilotEnabled,
+    updatedAt: new Date().toISOString()
+  };
+
+  // Clear transient external caches so updates reflect immediately
+  googleReviewsCache.fetchedAt = 0;
+  trustpilotApiCache.fetchedAt = 0;
+
+  await persistReputationConfig(nextConfig);
+  return res.json({ success: true, config: nextConfig, message: 'Reputation settings saved successfully.' });
 });
 
 // ----------------- SOCIAL ACCOUNTS / META CONFIG (Priority 3: v26.0) -----------------
@@ -1920,6 +2991,19 @@ app.get('/admin.html', async (req, res) => {
   return res.redirect('/admin');
 });
 
+// Dedicated Public /reviews Route (Dev + Production)
+app.get(['/reviews', '/reviews/', '/reviews.html'], (req, res, next) => {
+  const isProd = process.env.NODE_ENV === 'production';
+  if (!isProd) {
+    req.url = '/reviews.html';
+    return next();
+  }
+  const reviewsPath = fs.existsSync(path.join(__dirname, 'dist', 'reviews.html'))
+    ? path.join(__dirname, 'dist', 'reviews.html')
+    : path.join(__dirname, 'reviews.html');
+  return res.sendFile(reviewsPath);
+});
+
 // Global process safety handlers
 process.on('unhandledRejection', (reason) => {
   console.warn('[Server Warning] Unhandled Promise Rejection:', reason?.message || reason);
@@ -1943,6 +3027,7 @@ async function startServer() {
   });
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
@@ -1960,18 +3045,21 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.join(__dirname, 'dist')));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    app.get('/{*splat}', (req, res) => {
+      if (req.path.startsWith('/api/') || req.path.startsWith('/webhooks/')) {
+        return res.status(404).json({ error: 'Endpoint not found' });
+      }
+      return res.sendFile(path.join(__dirname, 'dist', 'index.html'));
     });
   }
 
   httpServer.listen(PORT, HOST, () => {
-    console.log(`ALLORA Server running at http://${HOST}:${PORT}`);
+    console.log(`Allora Server running at http://${HOST}:${PORT}`);
 
     // Asynchronously verify and sync persistent cloud storage in background without blocking server listen
-    Promise.all([getStoredCampaigns(), getStoredInquiries()])
-      .then(([initialCampaigns, initialInquiries]) => {
-        console.log(`[Storage] Verified persistent cloud storage: ${initialCampaigns.length} campaigns, ${initialInquiries.length} inquiries online.`);
+    Promise.all([getStoredCampaigns(), getStoredInquiries(), getStoredReviews(), getStoredRecentWork()])
+      .then(([initialCampaigns, initialInquiries, initialReviews, initialWork]) => {
+        console.log(`[Storage] Verified persistent cloud storage: ${initialCampaigns.length} campaigns, ${initialInquiries.length} inquiries, ${initialReviews.length} reviews, ${initialWork.length} portfolio entries.`);
       })
       .catch(err => {
         console.warn('[Storage] Startup storage sync notice:', err.message);
@@ -1979,4 +3067,7 @@ async function startServer() {
   });
 }
 
-startServer();
+startServer().catch((err) => {
+  console.error('[Server Fatal Error]:', err?.stack || err);
+  process.exit(1);
+});

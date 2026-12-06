@@ -190,6 +190,122 @@
         }
       },
       "required": ["email", "isAdmin", "createdAt"]
+    },
+    "CustomerReview": {
+      "title": "CustomerReview",
+      "description": "Customer feedback and reputation review stored in customer_reviews with strict moderation",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the customer review"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Submitted customer full name (private when displayPermission is false)"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Publicly formatted display name (first name or Allora Customer)"
+        },
+        "serviceCategory": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Service category reviewed"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Integer star rating from 1 to 5"
+        },
+        "reviewText": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Customer written review feedback"
+        },
+        "contactInformation": {
+          "type": ["string", "null"],
+          "maxLength": 160,
+          "description": "Optional private contact email or phone for verification only; never exposed publicly"
+        },
+        "verifiedCustomer": {
+          "type": "boolean",
+          "description": "True only when admin confirms match to an actual completed service"
+        },
+        "displayPermission": {
+          "type": "boolean",
+          "description": "Whether the customer granted permission to show their first name publicly"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "hidden"],
+          "description": "Moderation lifecycle state; new submissions always start as pending"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Submission timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last moderation or update timestamp"
+        }
+      },
+      "required": ["id", "customerName", "serviceCategory", "rating", "reviewText", "verifiedCustomer", "displayPermission", "status", "createdAt", "updatedAt"]
+    },
+    "RecentWork": {
+      "title": "RecentWork",
+      "description": "Featured factual completed errand story displayed in the homepage portfolio",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Portfolio entry ID (job-01 or job-02)"
+        },
+        "jobNumber": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Display index label such as JOB 01"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Concise completed service title"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Service category"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Factual description of what was completed"
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Service location"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Completion status"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional verified photograph URL"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["id", "jobNumber", "title", "category", "description", "location", "status", "updatedAt"]
     }
   },
   "firestore": {
@@ -200,6 +316,14 @@
     "/inquiries/{inquiryId}": {
       "schema": "Inquiry",
       "description": "Stores customer service inquiries submitted from the ALLORA website"
+    },
+    "/customer_reviews/{reviewId}": {
+      "schema": "CustomerReview",
+      "description": "Stores submitted and moderated customer feedback reviews"
+    },
+    "/recent_work/{workId}": {
+      "schema": "RecentWork",
+      "description": "Stores completed errand showcase entries editable by administrators"
     },
     "/settings/{settingId}": {
       "schema": "Setting",

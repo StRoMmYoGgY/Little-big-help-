@@ -4,8 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Workspace &amp; Marketing Dashboard | ALLORA Admin</title>
-  <link rel="icon" type="image/svg+xml" href="assets/images/allora-emblem.svg" />
+  <title>Workspace &amp; Marketing Dashboard | Allora Admin</title>
+  <link id="site-favicon" rel="icon" type="image/png" sizes="64x64" href="assets/images/allora-favicon-64.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/images/allora-favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -19,8 +20,8 @@
   <div id="auth-screen" class="auth-wrapper hidden">
     <div class="auth-card">
       <div class="auth-header">
-        <img src="assets/images/allora-emblem.svg" alt="ALLORA crest" class="auth-logo" width="56" height="56" />
-        <h1 class="auth-title">ALLORA</h1>
+        <img src="assets/images/allora-logo-crest-192.webp" data-brand-asset="logo" alt="Allora crest" class="auth-logo" style="border-radius: 50%;" width="56" height="56" />
+        <h1 class="auth-title">Allora</h1>
         <p class="auth-subtitle">Concierge Operations &amp; Marketing Workspace</p>
         <span class="auth-badge">Private Administrator Area</span>
       </div>
@@ -60,7 +61,7 @@
         </button>
 
         <div class="auth-footer">
-          <a href="/" class="auth-back-link">&larr; Return to ALLORA Public Website</a>
+          <a href="/" class="auth-back-link">&larr; Return to Allora Public Website</a>
         </div>
       </form>
     </div>
@@ -71,9 +72,9 @@
     <!-- Sidebar Navigation -->
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
-        <img src="assets/images/allora-emblem.svg" alt="ALLORA Logo" class="sidebar-logo" width="38" height="38" />
+        <img src="assets/images/allora-logo-crest-192.webp" data-brand-asset="logo" alt="Allora Logo" class="sidebar-logo" style="border-radius: 50%;" width="40" height="40" />
         <div class="sidebar-brand-text">
-          <span class="brand-name">ALLORA</span>
+          <span class="brand-name">Allora</span>
           <span class="brand-tagline">Life, made lighter.</span>
         </div>
       </div>
@@ -95,6 +96,15 @@
           <span class="nav-icon" aria-hidden="true">&#9993;</span>
           <span class="nav-label">Customer Inquiries</span>
           <span class="badge badge-count" id="badge-total-inquiries">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-reviews">
+          <span class="nav-icon" aria-hidden="true">&#9733;</span>
+          <span class="nav-label">Customer Reviews</span>
+          <span class="badge badge-count" id="badge-pending-reviews">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-reputation">
+          <span class="nav-icon" aria-hidden="true">&#9873;</span>
+          <span class="nav-label">Portfolio &amp; Reputation</span>
         </button>
         <button class="nav-btn" data-tab="tab-create">
           <span class="nav-icon" aria-hidden="true">&#10022;</span>
@@ -134,7 +144,7 @@
       <header class="admin-topbar">
         <div class="topbar-left">
           <h2 class="topbar-title" id="page-title">Workspace Overview</h2>
-          <span class="topbar-breadcrumb" id="page-breadcrumb">ALLORA / Overview</span>
+          <span class="topbar-breadcrumb" id="page-breadcrumb">Allora / Overview</span>
         </div>
         <div class="topbar-right">
           <div class="system-chip" id="topbar-meta-status">
@@ -242,7 +252,7 @@
           <div class="content-card-header">
             <div>
               <h3>Recent Customer Inquiries</h3>
-              <p class="section-desc">Incoming assistance requests submitted from the ALLORA website.</p>
+              <p class="section-desc">Incoming assistance requests submitted from the Allora website.</p>
             </div>
             <button class="btn btn-outline btn-sm" id="btn-view-all-inquiries">Manage All Inquiries &rarr;</button>
           </div>
@@ -346,6 +356,282 @@
         </div>
       </section>
 
+      <!-- Tab: Customer Reviews Moderation -->
+      <section id="tab-reviews" class="tab-pane">
+        <div class="content-card">
+          <div class="content-card-header">
+            <div>
+              <h3>Customer Reviews Moderation</h3>
+              <p class="section-desc">Verify incoming reviews against completed inquiries before publishing. Private contact details remain hidden from public visitors.</p>
+            </div>
+            <div class="filter-actions">
+              <input
+                type="search"
+                id="review-search-input"
+                class="form-control form-control-sm"
+                placeholder="Search customer, review, contact..."
+              />
+              <select id="review-filter-status" class="form-control form-control-sm">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="hidden">Hidden</option>
+              </select>
+              <select id="review-filter-rating" class="form-control form-control-sm">
+                <option value="all">All Ratings</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+              <select id="review-filter-category" class="form-control form-control-sm">
+                <option value="all">All Services</option>
+                <option value="Personal Concierge">Personal Concierge</option>
+                <option value="Local Assistance">Local Assistance</option>
+                <option value="Business Solutions">Business Solutions</option>
+                <option value="Digital Solutions">Digital Solutions</option>
+                <option value="Custom Requests">Custom Requests</option>
+              </select>
+              <button class="btn btn-outline btn-sm" id="btn-refresh-reviews">&#8635; Refresh</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Customer &amp; Contact (Private)</th>
+                  <th>Service &amp; Rating</th>
+                  <th>Review Excerpt</th>
+                  <th>Public Name Mode</th>
+                  <th>Status &amp; Verification</th>
+                  <th>Submitted</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reviews-list-tbody">
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">Loading customer reviews...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Portfolio, Brand Assets & External Reputation -->
+      <section id="tab-reputation" class="tab-pane">
+        <!-- Card 1: Official Brand Assets -->
+        <div class="content-card">
+          <div class="content-card-header">
+            <div>
+              <h3>Official Brand Assets (Logo &amp; Landscape Banner)</h3>
+              <p class="section-desc">Upload the exact official Allora circular logo and landscape banner files. Images are automatically optimized to WebP and progressive fallback formats while preserving original proportions.</p>
+            </div>
+          </div>
+
+          <div class="portfolio-editor-grid">
+            <div class="brand-asset-slot">
+              <div class="brand-asset-preview-frame" id="logo-asset-preview">
+                <span class="text-xs text-muted">Inspecting uploaded official logo...</span>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="brand-logo-input">Official Circular Logo (PNG, JPG, or WebP)</label>
+                <input type="file" id="brand-logo-input" accept="image/png,image/jpeg,image/webp" class="form-control" />
+                <small class="form-hint" id="logo-asset-status">Used in Header, Footer, Favicon, and Admin Workspace.</small>
+              </div>
+              <button type="button" id="btn-upload-brand-logo" class="btn btn-primary btn-sm">
+                <span class="btn-text">Upload &amp; Optimize Official Logo</span>
+                <span class="spinner hidden" id="logo-upload-spinner"></span>
+              </button>
+            </div>
+
+            <div class="brand-asset-slot">
+              <div class="brand-asset-preview-frame" id="banner-asset-preview">
+                <span class="text-xs text-muted">Inspecting uploaded landscape banner...</span>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="brand-banner-input">Official Landscape Banner (PNG, JPG, or WebP)</label>
+                <input type="file" id="brand-banner-input" accept="image/png,image/jpeg,image/webp" class="form-control" />
+                <small class="form-hint" id="banner-asset-status">Displayed in Homepage Hero with full aspect-ratio integrity.</small>
+              </div>
+              <button type="button" id="btn-upload-brand-banner" class="btn btn-primary btn-sm">
+                <span class="btn-text">Upload &amp; Optimize Official Banner</span>
+                <span class="spinner hidden" id="banner-upload-spinner"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Our Recent Work Portfolio (JOB 01 & JOB 02) -->
+        <div class="content-card">
+          <div class="content-card-header">
+            <div>
+              <h3>Our Recent Work Portfolio (Homepage Cards)</h3>
+              <p class="section-desc">Maintain the two verified completed assignments showcased on the Allora homepage.</p>
+            </div>
+            <button type="button" id="btn-refresh-recent-work" class="btn btn-outline btn-sm">&#8635; Refresh</button>
+          </div>
+
+          <div class="portfolio-editor-grid">
+            <form id="form-recent-work-01" class="brand-asset-slot">
+              <h4 style="font-family: var(--font-display); font-size: 20px; color: var(--forest); margin-bottom: 4px;">JOB 01</h4>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-01-title">Job Title</label>
+                <input type="text" id="work-01-title" class="form-control" required maxlength="180" />
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <div class="form-group col-6" style="margin-bottom:0;">
+                  <label for="work-01-category">Category</label>
+                  <select id="work-01-category" class="form-control" required>
+                    <option value="Personal Concierge">Personal Concierge</option>
+                    <option value="Local Assistance">Local Assistance</option>
+                    <option value="Business Solutions">Business Solutions</option>
+                    <option value="Digital Solutions">Digital Solutions</option>
+                    <option value="Custom Requests">Custom Requests</option>
+                  </select>
+                </div>
+                <div class="form-group col-6" style="margin-bottom:0;">
+                  <label for="work-01-status">Status Label</label>
+                  <input type="text" id="work-01-status" class="form-control" value="Completed" maxlength="40" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-01-location">Location</label>
+                <input type="text" id="work-01-location" class="form-control" placeholder="Sylhet, Bangladesh" maxlength="160" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-01-description">Summary Description</label>
+                <textarea id="work-01-description" class="form-control" rows="3" required maxlength="1200"></textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-01-image">Optional Image URL (relative or https://)</label>
+                <input type="text" id="work-01-image" class="form-control" placeholder="Optional" maxlength="500" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save JOB 01</button>
+            </form>
+
+            <form id="form-recent-work-02" class="brand-asset-slot">
+              <h4 style="font-family: var(--font-display); font-size: 20px; color: var(--forest); margin-bottom: 4px;">JOB 02</h4>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-02-title">Job Title</label>
+                <input type="text" id="work-02-title" class="form-control" required maxlength="180" />
+              </div>
+              <div class="form-row" style="margin-bottom:0;">
+                <div class="form-group col-6" style="margin-bottom:0;">
+                  <label for="work-02-category">Category</label>
+                  <select id="work-02-category" class="form-control" required>
+                    <option value="Personal Concierge">Personal Concierge</option>
+                    <option value="Local Assistance">Local Assistance</option>
+                    <option value="Business Solutions">Business Solutions</option>
+                    <option value="Digital Solutions">Digital Solutions</option>
+                    <option value="Custom Requests">Custom Requests</option>
+                  </select>
+                </div>
+                <div class="form-group col-6" style="margin-bottom:0;">
+                  <label for="work-02-status">Status Label</label>
+                  <input type="text" id="work-02-status" class="form-control" value="Completed" maxlength="40" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-02-location">Location</label>
+                <input type="text" id="work-02-location" class="form-control" placeholder="Bangladesh-Wide / Sylhet" maxlength="160" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-02-description">Summary Description</label>
+                <textarea id="work-02-description" class="form-control" rows="3" required maxlength="1200"></textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="work-02-image">Optional Image URL (relative or https://)</label>
+                <input type="text" id="work-02-image" class="form-control" placeholder="Optional" maxlength="500" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Save JOB 02</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Card 3: External Reviews Integration (Google & Trustpilot) -->
+        <div class="content-card settings-card">
+          <div class="content-card-header">
+            <div>
+              <h3>External Reviews Integration (Google Business Profile &amp; Trustpilot)</h3>
+              <p class="section-desc">Connect authorized external review profiles and official widgets. Unconfigured widgets remain hidden from public visitors.</p>
+            </div>
+          </div>
+
+          <div class="persistence-info-box" style="margin-bottom: 18px;">
+            <div class="persistence-stat">
+              <div class="p-label">Google Business Profile OAuth (Server Env)</div>
+              <div class="p-value" id="gbp-oauth-env-status">Checking...</div>
+            </div>
+            <div class="persistence-stat">
+              <div class="p-label">Trustpilot API Key (Server Env)</div>
+              <div class="p-value" id="tp-api-env-status">Checking...</div>
+            </div>
+          </div>
+
+          <form id="reputation-config-form">
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="rep-google-location-id">Google Location ID (GBP)</label>
+                <input type="text" id="rep-google-location-id" class="form-control" placeholder="e.g. 1234567890123456789" maxlength="180" />
+              </div>
+              <div class="form-group col-6">
+                <label for="rep-google-review-url">Public Google Review / Profile URL</label>
+                <input type="url" id="rep-google-review-url" class="form-control" placeholder="https://g.page/r/..." maxlength="500" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="rep-trustpilot-enabled" />
+                <span>Enable official Trustpilot TrustBox widget &amp; badge publicly</span>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-6">
+                <label for="rep-tp-profile-url">Public Trustpilot Profile URL</label>
+                <input type="url" id="rep-tp-profile-url" class="form-control" placeholder="https://www.trustpilot.com/review/..." maxlength="500" />
+              </div>
+              <div class="form-group col-6">
+                <label for="rep-tp-business-unit-id">Trustpilot Business Unit ID</label>
+                <input type="text" id="rep-tp-business-unit-id" class="form-control" placeholder="e.g. 5f1a2b3c4d5e6f0001abcdef" maxlength="120" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-4">
+                <label for="rep-tp-template-id">TrustBox Template ID</label>
+                <input type="text" id="rep-tp-template-id" class="form-control" placeholder="e.g. 5419b6a8b0d04a076446a9ad" maxlength="120" />
+              </div>
+              <div class="form-group col-4">
+                <label for="rep-tp-locale">Widget Locale</label>
+                <input type="text" id="rep-tp-locale" class="form-control" value="en-US" maxlength="24" />
+              </div>
+              <div class="form-group col-4">
+                <label for="rep-tp-theme">Widget Theme</label>
+                <select id="rep-tp-theme" class="form-control">
+                  <option value="light" selected>Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="max-width: 240px;">
+              <label for="rep-tp-height">Widget Height</label>
+              <input type="text" id="rep-tp-height" class="form-control" value="240px" maxlength="24" />
+            </div>
+
+            <div class="settings-actions">
+              <button type="submit" id="btn-save-reputation-config" class="btn btn-primary">Save Reputation Configuration</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
       <!-- Tab 2: AI Campaign Creator -->
       <section id="tab-create" class="tab-pane">
         <div class="creator-container">
@@ -354,7 +640,7 @@
             <div class="content-card-header">
               <div>
                 <h3>AI Campaign Generator</h3>
-                <p class="section-desc">Craft refined, editorial social campaigns tailored for ALLORA in Sylhet.</p>
+                <p class="section-desc">Craft refined, editorial social campaigns tailored for Allora in Sylhet.</p>
               </div>
             </div>
 
@@ -441,7 +727,7 @@
             <div id="ai-results-placeholder" class="empty-state">
               <div class="empty-icon">&#10022;</div>
               <h4>No Variations Generated Yet</h4>
-              <p>Configure your target service pillar and focus on the left, then click <strong>Generate</strong> to craft 3 tailored ALLORA campaign concepts.</p>
+              <p>Configure your target service pillar and focus on the left, then click <strong>Generate</strong> to craft 3 tailored Allora campaign concepts.</p>
             </div>
 
             <div id="ai-results-list" class="variations-list hidden">
@@ -562,7 +848,7 @@
 
               <div class="form-group">
                 <label for="editor-hashtags">Hashtags (Comma or space separated)</label>
-                <input type="text" id="editor-hashtags" class="form-control" placeholder="#ALLORA #Sylhet #LifeMadeLighter" />
+                <input type="text" id="editor-hashtags" class="form-control" placeholder="#Allora #Sylhet #LifeMadeLighter" />
               </div>
 
               <div class="form-row">
@@ -648,10 +934,10 @@
                 <div class="form-group col-4">
                   <label for="editor-graphic-theme">Theme Preset</label>
                   <select id="editor-graphic-theme" class="form-control">
-                    <option value="forest_gold" selected>Forest &amp; Gold (ALLORA)</option>
-                    <option value="ivory_forest">Warm Ivory &amp; Forest</option>
-                    <option value="sage_forest">Sage &amp; Forest</option>
-                    <option value="modern_dark">Charcoal Executive</option>
+                    <option value="forest_gold" selected>Forest &amp; Gold (Allora)</option>
+                    <option value="ivory_forest">Warm Alabaster &amp; Forest</option>
+                    <option value="sage_forest">Muted Sage &amp; Forest</option>
+                    <option value="modern_dark">Deep Charcoal &amp; Gold</option>
                   </select>
                 </div>
               </div>
@@ -691,9 +977,9 @@
               <div id="preview-facebook" class="preview-shell active">
                 <div class="fb-post-mockup">
                   <div class="fb-post-header">
-                    <img src="assets/images/allora-emblem.svg" alt="ALLORA" class="fb-avatar" />
+                    <img src="assets/images/allora-emblem.svg" data-brand-asset="logo" alt="Allora" class="fb-avatar" />
                     <div class="fb-author-info">
-                      <div class="fb-page-name">ALLORA <span class="fb-verified">&#10003;</span></div>
+                      <div class="fb-page-name">Allora <span class="fb-verified">&#10003;</span></div>
                       <div class="fb-post-time">Just now &middot; Public</div>
                     </div>
                     <div class="fb-more-dots">&bull;&bull;&bull;</div>
@@ -727,7 +1013,7 @@
                 <div class="ig-post-mockup">
                   <div class="ig-post-header">
                     <div class="ig-avatar-ring">
-                      <img src="assets/images/allora-emblem.svg" alt="ALLORA" class="ig-avatar" />
+                      <img src="assets/images/allora-emblem.svg" data-brand-asset="logo" alt="Allora" class="ig-avatar" />
                     </div>
                     <div class="ig-author-info">
                       <div class="ig-username">allora.sylhet</div>
@@ -780,7 +1066,7 @@
           <div class="content-card-header">
             <div>
               <h3>Meta Graph API &amp; Social Publishing Configuration</h3>
-              <p class="section-desc">Connect your authorized Facebook Page and Instagram Professional Account to publish directly from ALLORA.</p>
+              <p class="section-desc">Connect your authorized Facebook Page and Instagram Professional Account to publish directly from Allora.</p>
             </div>
             <div id="meta-connection-badge" class="connection-pill offline">
               <span class="dot"></span>
@@ -829,7 +1115,7 @@
           <div class="meta-guidelines-box">
             <h4>How to Connect Your Meta Business Assets</h4>
             <ol>
-              <li>Open <a href="https://developers.facebook.com" target="_blank" rel="noopener noreferrer">Meta for Developers</a> and select your configured ALLORA / Meta app.</li>
+              <li>Open <a href="https://developers.facebook.com" target="_blank" rel="noopener noreferrer">Meta for Developers</a> and select your configured Allora / Meta app.</li>
               <li>Ensure the app holds <code>pages_manage_posts</code>, <code>pages_read_engagement</code>, and <code>instagram_content_publish</code> permissions.</li>
               <li>Generate a long-lived <strong>Page Access Token</strong> for your Facebook Page.</li>
               <li>Enter your Facebook Page ID and Page Access Token below, then click <strong>Test Live Connection</strong>.</li>
@@ -1089,6 +1375,63 @@
     </div>
   </div>
 
+  <!-- Modal: Customer Review Moderation -->
+  <div id="modal-review-detail" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="review-modal-heading">Moderate Customer Review</h3>
+        <button class="modal-close" data-close-modal="modal-review-detail" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="inquiry-detail-grid" id="review-modal-meta"></div>
+
+        <label>Customer Feedback</label>
+        <div class="inquiry-message-box" id="review-modal-text"></div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="review-modal-verified" />
+            <span>Assign Verified Customer Badge</span>
+          </label>
+          <small class="form-hint" id="review-modal-verify-hint"></small>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="review-modal-display-permission" />
+            <span>Display First Name Publicly (Unchecked = Verified/Allora Customer)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="review-modal-status">Moderation Status</label>
+          <select id="review-modal-status" class="form-control">
+            <option value="pending">Pending Verification</option>
+            <option value="approved">Approved (Published)</option>
+            <option value="rejected">Rejected</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="review-modal-notes">Internal Moderation Notes</label>
+          <textarea
+            id="review-modal-notes"
+            class="form-control"
+            rows="3"
+            placeholder="Verification details or internal review notes..."
+            maxlength="1000"
+          ></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-delete-review" class="btn btn-ghost-danger" style="margin-right: auto;">Delete Review</button>
+        <button type="button" class="btn btn-outline" data-close-modal="modal-review-detail">Cancel</button>
+        <button type="button" id="btn-save-review" class="btn btn-primary">Save Moderation</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Approval Confirmation -->
   <div id="modal-approval" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -1104,7 +1447,7 @@
           <div class="approval-checklist">
             <div>&check; Verified BDT pricing transparency, coverage boundaries &amp; contact (+880 1865-383565)</div>
             <div>&check; Checked editorial tone, headline &amp; hashtags</div>
-            <div>&check; Verified graphic layout &amp; ALLORA brand standards</div>
+            <div>&check; Verified graphic layout &amp; Allora brand standards</div>
           </div>
         </div>
         <p class="text-xs text-muted mt-2">

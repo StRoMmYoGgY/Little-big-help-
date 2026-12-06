@@ -343,6 +343,244 @@
     });
   }
 
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderStarsText(rating) {
+    const num = Math.min(5, Math.max(1, parseInt(rating, 10) || 5));
+    let html = `<span class="star-row" role="img" aria-label="${num} out of 5 stars">`;
+    for (let i = 1; i <= 5; i++) {
+      html += `<span class="${i <= num ? 'star-filled' : 'star-empty'}" aria-hidden="true">${i <= num ? '&#9733;' : '&#9734;'}</span>`;
+    }
+    html += '</span>';
+    return html;
+  }
+
+  function formatDisplayDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function applyBrandAssets(brandAssets) {
+    if (!brandAssets) return;
+
+    if (brandAssets.logo?.uploaded) {
+      const preferredLogo = brandAssets.logo.webpUrl || brandAssets.logo.fallbackUrl;
+      if (preferredLogo) {
+        document.querySelectorAll('img[data-brand-asset="logo"]').forEach((img) => {
+          img.src = preferredLogo;
+          if (brandAssets.logo.width && brandAssets.logo.height) {
+            img.setAttribute('data-natural-ratio', `${brandAssets.logo.width}/${brandAssets.logo.height}`);
+          }
+        });
+        const favicon = document.getElementById('site-favicon');
+        if (favicon) {
+          favicon.type = preferredLogo.endsWith('.webp') ? 'image/webp' : 'image/png';
+          favicon.href = preferredLogo;
+        }
+      }
+    }
+
+    if (brandAssets.banner?.uploaded) {
+      const figure = document.getElementById('official-hero-banner-figure');
+      const picture = document.getElementById('hero-banner-picture');
+      const webpSource = document.getElementById('hero-banner-webp');
+      const imgEl = document.getElementById('hero-banner-img');
+      const fallback = document.getElementById('hero-banner-fallback');
+
+      if (picture && imgEl) {
+        const primaryUrl = brandAssets.banner.webpUrl || brandAssets.banner.fallbackUrl;
+        const fallbackUrl = brandAssets.banner.fallbackUrl || primaryUrl;
+        if (webpSource && brandAssets.banner.webpUrl) {
+          const srcsetParts = [];
+          if (brandAssets.banner.mobileWebpUrl) srcsetParts.push(`${brandAssets.banner.mobileWebpUrl} 960w`);
+          srcsetParts.push(`${brandAssets.banner.webpUrl} ${brandAssets.banner.width || 1920}w`);
+          webpSource.srcset = srcsetParts.join(', ');
+          webpSource.sizes = '100vw';
+        }
+        imgEl.src = fallbackUrl;
+        if (brandAssets.banner.width && brandAssets.banner.height) {
+          imgEl.width = brandAssets.banner.width;
+          imgEl.height = brandAssets.banner.height;
+        }
+        picture.classList.remove('is-hidden');
+        fallback?.classList.add('is-hidden');
+        figure?.classList.add('has-official-banner');
+      }
+    }
+  }
+
+  async function loadBrandAssetsStandalone() {
+    try {
+      const res = await fetch('/api/brand-assets');
+      if (!res.ok) return;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return;
+      const data = await res.json();
+      if (data.success && data.assets) {
+        applyBrandAssets(data.assets);
+      }
+    } catch (_) {
+      // Static hosting without backend gracefully retains fallback assets
+    }
+  }
+
+  async function loadRecentWork() {
+    const grid = document.getElementById('recent-work-grid');
+    if (!grid) return;
+
+    try {
+      const res = await fetch('/api/recent-work');
+      if (!res.ok) return;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return;
+      const data = await res.json();
+      if (!data.success || !Array.isArray(data.items) || data.items.length === 0) return;
+
+      grid.innerHTML = data.items.slice(0, 2).map((item, idx) => {
+        const jobLabel = item.jobNumber || `JOB 0${idx + 1}`;
+        const safeImg = item.imageUrl && (item.imageUrl.startsWith('https://') || item.imageUrl.startsWith('/') || item.imageUrl.startsWith('assets/'))
+          ? `<div class="work-card-media"><img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" /></div>`
+          : '';
+
+        return `
+          <article class="work-card" data-work-id="${escapeHtml(item.id || `job-0${idx + 1}`)}">
+            ${safeImg}
+            <div class="work-card-body">
+              <div class="work-card-meta">
+                <span>${escapeHtml(jobLabel)}</span>
+                <span class="work-status-label">${escapeHtml(item.status || 'Completed')}</span>
+              </div>
+              <h3 class="work-card-title">${escapeHtml(item.title)}</h3>
+              <p class="work-card-category">${escapeHtml(item.category)}</p>
+              <p class="work-card-desc">${escapeHtml(item.description)}</p>
+              <div class="work-card-foot">
+                <span>Location: ${escapeHtml(item.location || 'Sylhet, Bangladesh')}</span>
+                <span>Status: ${escapeHtml(item.status || 'Completed')}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    } catch (_) {
+      // Retain default HTML cards on static host
+    }
+  }
+
+  async function loadHomeReputationPreview() {
+    const strip = document.getElementById('home-reputation-strip');
+    const container = document.getElementById('home-reviews-container');
+    if (!strip && !container) return;
+
+    try {
+      const res = await fetch('/api/reputation/summary');
+      if (!res.ok) return;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return;
+      const data = await res.json();
+      if (!data.success) return;
+
+      if (data.brandAssets) applyBrandAssets(data.brandAssets);
+
+      const chips = [];
+
+      if (data.google?.apiActive && data.google.overallRating !== null) {
+        chips.push(`
+          <a href="reviews.html#google-reviews" class="rep-summary-chip">
+            <div class="rep-chip-brand">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.03 14.01c-.25-.74-.39-1.53-.39-2.34 0-.81.14-1.6.39-2.34V6.19H1.02A11.96 11.96 0 0 0 0 11.67c0 1.94.46 3.77 1.02 5.48l4.01-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.86l4.01 3.14c.98-2.95 3.73-5.25 6.97-5.25Z"/>
+              </svg>
+              <div>
+                <span class="rep-chip-label">Google Reviews</span>
+                <span class="rep-chip-score">${escapeHtml(String(data.google.overallRating))} / 5</span>
+              </div>
+            </div>
+            <span class="rep-chip-count">${escapeHtml(String(data.google.totalReviewCount || 0))} reviews</span>
+          </a>
+        `);
+      }
+
+      if (data.trustpilot?.apiActive && data.trustpilot.trustScore !== null) {
+        chips.push(`
+          <a href="reviews.html#trustpilot-reviews" class="rep-summary-chip">
+            <div class="rep-chip-brand">
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="24" height="24" rx="4" fill="#00B67A"/>
+                <path fill="#FFFFFF" d="M12 4.5l2.18 6.4h6.72l-5.44 3.96 2.08 6.4L12 17.3l-5.54 3.96 2.08-6.4-5.44-3.96h6.72L12 4.5z"/>
+              </svg>
+              <div>
+                <span class="rep-chip-label">Trustpilot</span>
+                <span class="rep-chip-score">${escapeHtml(String(data.trustpilot.trustScore))} / 5</span>
+              </div>
+            </div>
+            <span class="rep-chip-count">${escapeHtml(String(data.trustpilot.totalReviewCount || 0))} reviews</span>
+          </a>
+        `);
+      }
+
+      if (data.allora?.totalApproved > 0 && data.allora.averageRating !== null) {
+        chips.push(`
+          <a href="reviews.html#allora-reviews" class="rep-summary-chip">
+            <div class="rep-chip-brand">
+              <div>
+                <span class="rep-chip-label">Allora Customer Reviews</span>
+                <span class="rep-chip-score">${escapeHtml(String(data.allora.averageRating))} / 5</span>
+              </div>
+            </div>
+            <span class="rep-chip-count">${escapeHtml(String(data.allora.totalApproved))} verified entries</span>
+          </a>
+        `);
+      }
+
+      if (strip) {
+        if (chips.length > 0) {
+          strip.innerHTML = chips.join('');
+          strip.classList.remove('is-hidden');
+        } else {
+          strip.innerHTML = '';
+          strip.classList.add('is-hidden');
+        }
+      }
+
+      if (container && Array.isArray(data.allora?.latestReviews) && data.allora.latestReviews.length > 0) {
+        const cardsHtml = data.allora.latestReviews.slice(0, 3).map((rev) => {
+          const verifiedLabel = rev.verifiedCustomer ? ' &middot; <span class="review-verified-text">Verified Customer</span>' : '';
+          return `
+            <article class="review-card">
+              <div class="review-card-top">
+                ${renderStarsText(rev.rating)}
+              </div>
+              <p class="review-meta-line">
+                ${escapeHtml(rev.serviceCategory)}${verifiedLabel}
+              </p>
+              <blockquote class="review-quote">&ldquo;${escapeHtml(rev.reviewText)}&rdquo;</blockquote>
+              <div class="review-author-foot">
+                <span class="review-author-name">${escapeHtml(rev.displayName || 'Allora Customer')}</span>
+                <span class="review-date">${escapeHtml(formatDisplayDate(rev.createdAt))}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        container.innerHTML = `<div class="reviews-grid-3">${cardsHtml}</div>`;
+      }
+    } catch (_) {
+      // Static fallback preserved without error
+    }
+  }
+
   function initYear() {
     const yearNode = document.getElementById('current-year');
     if (yearNode) yearNode.textContent = String(new Date().getFullYear());
@@ -355,6 +593,9 @@
     initServicesInteraction();
     initPricingTabs();
     initInquiryForm();
+    loadBrandAssetsStandalone();
+    loadRecentWork();
+    loadHomeReputationPreview();
     initYear();
   }
 

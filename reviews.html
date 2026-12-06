@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="application-name" content="Allora" />
+    <meta name="theme-color" content="#172C27" />
+    <meta
+      name="description"
+      content="Discover what customers say about Allora across Google Business Profile reviews, Trustpilot, and our verified customer ledger, or share your own experience."
+    />
+
+    <link rel="icon" id="site-favicon" type="image/png" sizes="64x64" href="assets/images/allora-favicon-64.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/allora-favicon.svg" />
+    <link rel="apple-touch-icon" sizes="192x192" href="assets/images/allora-favicon-192.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Allora" />
+    <meta property="og:title" content="Trusted by People. Built on Real Experiences. | Allora Reviews" />
+    <meta
+      property="og:description"
+      content="Discover what customers say about Allora, explore independent reviews and share your own experience."
+    />
+
+    <title>Customer Reviews &amp; Reputation | Allora — Life, made lighter.</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Navigation Header (Same 3-Zone Contract) -->
+    <header class="site-header" id="top-header">
+      <div class="container navbar">
+        <a href="index.html#home" class="brand" aria-label="Allora home">
+          <picture class="brand-picture">
+            <source media="(max-width: 860px)" srcset="assets/images/allora-emblem-mark-96.webp" type="image/webp" />
+            <source srcset="assets/images/allora-logo-crest-192.webp" type="image/webp" />
+            <img
+              src="assets/images/allora-logo-crest.png"
+              alt="Allora circular explorer logo"
+              class="brand-mark"
+              data-brand-asset="logo"
+              width="44"
+              height="44"
+            />
+          </picture>
+          <span class="brand-wordmark">Allora</span>
+        </a>
+
+        <nav class="nav-drawer" id="primary-navigation" aria-label="Main navigation">
+          <div class="nav-mobile-brand">
+            <picture>
+              <source srcset="assets/images/allora-emblem-mark-96.webp" type="image/webp" />
+              <img src="assets/images/allora-emblem-mark.png" alt="Allora explorer mark" width="38" height="38" class="nav-mobile-emblem" />
+            </picture>
+            <div>
+              <span class="nav-mobile-title">Allora</span>
+              <span class="nav-mobile-tagline">Life, made lighter.</span>
+            </div>
+          </div>
+          <ul class="nav-links">
+            <li><a href="index.html#home" class="nav-item">Home</a></li>
+            <li><a href="index.html#services" class="nav-item">Services</a></li>
+            <li><a href="index.html#recent-work" class="nav-item">Recent Work</a></li>
+            <li><a href="reviews.html" class="nav-item is-current" aria-current="page">Reviews</a></li>
+            <li><a href="index.html#pricing" class="nav-item">Pricing</a></li>
+            <li><a href="index.html#contact" class="nav-item">Contact</a></li>
+          </ul>
+          <div class="nav-mobile-footer">
+            <a href="index.html#contact" class="btn btn-terracotta btn-full mobile-cta-link">Get Assistance</a>
+          </div>
+        </nav>
+
+        <div class="header-actions">
+          <a href="index.html#contact" class="btn btn-primary header-cta">Get Assistance</a>
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="primary-navigation"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Page Hero -->
+      <section class="reviews-hero" aria-labelledby="reviews-page-heading">
+        <picture class="reviews-hero-backdrop" aria-hidden="true">
+          <source media="(max-width: 768px)" srcset="src/assets/images/banner_sylhet_journey_1796580377252-640w.webp" type="image/webp" />
+          <source srcset="src/assets/images/banner_sylhet_journey_1796580377252.webp" type="image/webp" />
+          <img
+            src="src/assets/images/banner_sylhet_journey_1796580377252.jpg"
+            alt=""
+            width="1200"
+            height="655"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
+        <div class="reviews-hero-scrim" aria-hidden="true"></div>
+        <div class="container reviews-hero-content">
+          <p class="eyebrow">Allora Customer Reputation System</p>
+          <h1 id="reviews-page-heading" class="reviews-hero-title">
+            Trusted by People. Built on Real Experiences.
+          </h1>
+          <p class="reviews-hero-subtitle">
+            Discover what customers say about Allora, explore independent reviews and share your own experience.
+          </p>
+          <div class="reviews-hero-actions">
+            <a href="#submit-review" class="btn btn-terracotta">Share Your Experience</a>
+            <a href="#allora-reviews" class="btn btn-ivory-outline">Browse Customer Ledger</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- External Platforms: A. Google Reviews & B. Trustpilot Reviews -->
+      <section class="section" aria-label="External Independent Review Platforms">
+        <div class="container">
+          <div class="section-header-split">
+            <div>
+              <p class="eyebrow">Independent Review Channels</p>
+              <h2 class="section-title">Public Google &amp; Trustpilot Feedback.</h2>
+            </div>
+            <p class="section-lead">
+              We connect exclusively to official Google Business Profile and Trustpilot widgets/APIs—never scraped, simulated, or fabricated ratings.
+            </p>
+          </div>
+
+          <div class="external-sources-grid single-visible" id="external-sources-grid">
+            <!-- A. GOOGLE REVIEWS -->
+            <article class="source-panel source-panel-google" id="google-reviews">
+              <div class="source-head">
+                <div class="source-brand">
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:#fff;border:1px solid var(--border-hairline);border-radius:8px;" aria-hidden="true">
+                    <!-- Official Google 'G' Multi-Color Mark -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="Google logo">
+                      <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                      <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                      <path fill="#FBBC05" d="M5.03 14.01c-.25-.74-.39-1.53-.39-2.34 0-.81.14-1.6.39-2.34V6.19H1.02A11.96 11.96 0 0 0 0 11.67c0 1.94.46 3.77 1.02 5.48l4.01-3.14Z"/>
+                      <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.86l4.01 3.14c.98-2.95 3.73-5.25 6.97-5.25Z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="source-label-kicker">Official Profile</span>
+                    <h2>Google Reviews</h2>
+                  </div>
+                </div>
+                <span class="service-rate-hint" id="google-sync-pill">Checking status...</span>
+              </div>
+
+              <div id="google-dynamic-body">
+                <p style="color: var(--charcoal-soft); font-size: 0.94rem;">
+                  Loading verified Google Business Profile integration details...
+                </p>
+              </div>
+
+              <div class="source-actions-row">
+                <a
+                  id="btn-google-read"
+                  href="https://www.google.com/search?q=Allora+Sylhet"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-secondary"
+                >
+                  Read All Google Reviews
+                </a>
+                <a
+                  id="btn-google-write"
+                  href="#submit-review"
+                  class="btn btn-primary"
+                >
+                  Write a Google Review
+                </a>
+              </div>
+            </article>
+
+            <!-- B. TRUSTPILOT REVIEWS (Hidden cleanly for public unless configured) -->
+            <article class="source-panel source-panel-trustpilot is-hidden" id="trustpilot-section">
+              <div class="source-head">
+                <div class="source-brand">
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;background:#fff;border:1px solid var(--border-hairline);border-radius:8px;" aria-hidden="true">
+                    <!-- Official Trustpilot Star Mark (#00B67A) -->
+                    <svg width="26" height="26" viewBox="0 0 24 24" role="img" aria-label="Trustpilot logo">
+                      <rect width="24" height="24" rx="4" fill="#00B67A"/>
+                      <path fill="#FFFFFF" d="M12 4.3l2.24 6.56h6.9l-5.58 4.06 2.14 6.56L12 17.42l-5.7 4.06 2.14-6.56-5.58-4.06h6.9L12 4.3z"/>
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="source-label-kicker">Independent TrustBox</span>
+                    <h2>Trustpilot Reviews</h2>
+                  </div>
+                </div>
+                <span class="service-rate-hint" id="trustpilot-sync-pill">Official TrustBox</span>
+              </div>
+
+              <div id="trustpilot-dynamic-body"></div>
+              <div id="trustpilot-widget-host" class="trustpilot-widget-shell is-hidden"></div>
+
+              <div class="source-actions-row">
+                <a
+                  id="btn-trustpilot-view"
+                  href="https://www.trustpilot.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-secondary is-hidden"
+                >
+                  View Allora on Trustpilot
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- C. Allora Customer Reviews (Firestore-Powered Directory) -->
+      <section class="section" id="allora-reviews" style="background: var(--white); border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline);" aria-labelledby="allora-reviews-heading">
+        <div class="container">
+          <div class="section-header-split">
+            <div>
+              <p class="eyebrow">Allora Customer Ledger</p>
+              <h2 id="allora-reviews-heading" class="section-title">Allora Customer Reviews.</h2>
+            </div>
+            <div id="allora-overall-summary" class="section-lead">
+              Every customer review below has been verified and approved before public publication.
+            </div>
+          </div>
+
+          <div class="reviews-filter-bar">
+            <div class="reviews-filter-controls">
+              <label for="filter-review-category" class="skip-link">Filter by service category</label>
+              <select id="filter-review-category" class="form-input" aria-label="Filter by service category">
+                <option value="all">All Service Categories</option>
+                <option value="Local Assistance">Local Assistance</option>
+                <option value="Errands & Deliveries">Errands &amp; Deliveries</option>
+                <option value="Arranged Transport">Arranged Transport</option>
+                <option value="Website Design & Development">Website Design &amp; Development</option>
+                <option value="Other Services">Other Services</option>
+              </select>
+
+              <label for="filter-review-rating" class="skip-link">Filter by star rating</label>
+              <select id="filter-review-rating" class="form-input" aria-label="Filter by star rating">
+                <option value="all">All Star Ratings</option>
+                <option value="5">5 Stars Only</option>
+                <option value="4">4 Stars Only</option>
+                <option value="3">3 Stars Only</option>
+                <option value="2">2 Stars Only</option>
+                <option value="1">1 Star Only</option>
+              </select>
+            </div>
+            <span id="reviews-result-count" style="font-size: 0.86rem; font-weight: 600; color: var(--forest);">
+              Loading reviews...
+            </span>
+          </div>
+
+          <div id="allora-reviews-grid">
+            <div class="reviews-empty-card">
+              <div>
+                <h3>Loading Customer Reviews...</h3>
+                <p>Fetching approved customer stories from the Allora ledger.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Customer Review Submission Form -->
+      <section class="section" id="submit-review" aria-labelledby="submit-review-heading">
+        <div class="container review-submit-layout">
+          <div>
+            <p class="eyebrow">Share Your Experience</p>
+            <h2 id="submit-review-heading" class="section-title">Leave a Review for Allora.</h2>
+            <p style="margin-top: 1rem; color: var(--charcoal-soft);">
+              Your honest feedback helps families, visitors, and businesses in Sylhet and across Bangladesh make informed decisions.
+            </p>
+            <ol class="policy-bullets" style="margin-top: 1.5rem;">
+              <li><strong>Moderation Guarantee:</strong> New submissions remain private under <em>Pending</em> review until checked by Allora.</li>
+              <li><strong>Privacy Protected:</strong> Email or WhatsApp contact details entered below are used strictly to verify service history and are never displayed publicly.</li>
+              <li><strong>Name Control:</strong> Choose whether your first name appears publicly alongside your review or remains anonymous.</li>
+            </ol>
+          </div>
+
+          <div class="inquiry-panel">
+            <div class="inquiry-panel-head">
+              <h3>Submit Your Feedback</h3>
+              <p>All fields marked with * are required. Thank you for helping Allora grow thoughtfully.</p>
+            </div>
+
+            <div id="review-form-alert" class="form-alert is-hidden" role="alert"></div>
+
+            <form id="customer-review-form" novalidate>
+              <!-- Anti-spam honeypot field -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="rev-website">Leave blank</label>
+                <input type="text" id="rev-website" name="websiteUrl" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="rev-name">Your Name <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="rev-name"
+                    name="customerName"
+                    class="form-input"
+                    required
+                    maxlength="120"
+                    placeholder="e.g. Tariq Rahman"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="rev-category">Service Category <span class="req">*</span></label>
+                  <select id="rev-category" name="serviceCategory" class="form-input form-select" required>
+                    <option value="Local Assistance">Local Assistance</option>
+                    <option value="Errands & Deliveries">Errands &amp; Deliveries</option>
+                    <option value="Arranged Transport">Arranged Transport</option>
+                    <option value="Website Design & Development">Website Design &amp; Development</option>
+                    <option value="Other Services">Other Services</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label id="star-picker-label">Star Rating <span class="req">*</span></label>
+                <input type="hidden" id="rev-rating" name="rating" value="5" />
+                <div class="star-picker" role="radiogroup" aria-labelledby="star-picker-label">
+                  <button type="button" class="star-pick-btn is-selected" data-star="1" role="radio" aria-checked="false" aria-label="1 star">&#9733;</button>
+                  <button type="button" class="star-pick-btn is-selected" data-star="2" role="radio" aria-checked="false" aria-label="2 stars">&#9733;</button>
+                  <button type="button" class="star-pick-btn is-selected" data-star="3" role="radio" aria-checked="false" aria-label="3 stars">&#9733;</button>
+                  <button type="button" class="star-pick-btn is-selected" data-star="4" role="radio" aria-checked="false" aria-label="4 stars">&#9733;</button>
+                  <button type="button" class="star-pick-btn is-selected" data-star="5" role="radio" aria-checked="true" aria-label="5 stars">&#9733;</button>
+                  <span class="star-rating-caption" id="star-rating-caption">5 / 5 Stars</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="rev-text">Written Feedback <span class="req">*</span></label>
+                <textarea
+                  id="rev-text"
+                  name="reviewText"
+                  class="form-input form-textarea"
+                  rows="4"
+                  required
+                  minlength="5"
+                  maxlength="2000"
+                  placeholder="Tell others what task Allora assisted with and how the communication and execution felt..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="rev-contact">Email or WhatsApp Number <span class="opt">(Optional &mdash; Private for Verification Only)</span></label>
+                <input
+                  type="text"
+                  id="rev-contact"
+                  name="contactInformation"
+                  class="form-input"
+                  maxlength="160"
+                  placeholder="e.g. +880 1XXX-XXXXXX or name@email.com (never shown publicly)"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="rev-permission" name="displayPermission" checked />
+                  <span>Permission to display my first name publicly with this review</span>
+                </label>
+              </div>
+
+              <button type="submit" id="btn-submit-review" class="btn btn-primary btn-full">
+                <span id="submit-review-label">Submit Customer Review</span>
+              </button>
+            </form>
+
+            <div id="review-confirmation" class="confirmation-card is-hidden" role="status" aria-live="polite">
+              <div class="confirmation-header">
+                <span class="confirmation-tag">Review Received</span>
+                <span class="confirmation-ref" id="review-confirm-ref">Pending Moderation</span>
+              </div>
+              <h4>Thank you for your feedback!</h4>
+              <p id="review-confirm-message">
+                Thank you for sharing your experience with Allora! Your review has been received and will be published after verification.
+              </p>
+              <div class="confirmation-actions">
+                <button type="button" id="btn-submit-another-review" class="btn btn-secondary">Write Another Review</button>
+                <a href="index.html" class="btn btn-primary">Return Home</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <a href="index.html#home" class="footer-brand-link" aria-label="Allora home">
+              <picture>
+                <source srcset="assets/images/allora-logo-crest-192.webp" type="image/webp" />
+                <img
+                  src="assets/images/allora-logo-crest.png"
+                  alt="Allora circular explorer crest"
+                  width="56"
+                  height="56"
+                  class="footer-crest-img"
+                  data-brand-asset="logo"
+                  loading="lazy"
+                />
+              </picture>
+              <div class="footer-brand-copy">
+                <span class="footer-wordmark">Allora</span>
+                <span class="footer-submark">Life, made lighter.</span>
+              </div>
+            </a>
+            <p class="footer-tagline">Thoughtful assistance. Everyday convenience. Exceptional care.</p>
+            <p class="footer-desc">
+              Personal concierge and local assistance in Sylhet, Business Solutions, and Bangladesh-wide Digital Solutions. All prices in BDT.
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <span class="footer-heading">Services</span>
+            <ul class="footer-list">
+              <li><a href="index.html#services">Personal Concierge</a></li>
+              <li><a href="index.html#services">Local Assistance</a></li>
+              <li><a href="index.html#services">Business Solutions</a></li>
+              <li><a href="index.html#services">Digital Solutions</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <span class="footer-heading">Navigation</span>
+            <ul class="footer-list">
+              <li><a href="index.html#home">Home</a></li>
+              <li><a href="index.html#recent-work">Our Recent Work</a></li>
+              <li><a href="reviews.html">Customer Reviews</a></li>
+              <li><a href="index.html#pricing">Pricing &amp; Policies</a></li>
+              <li><a href="index.html#contact">Get Assistance</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <span class="footer-heading">Connect</span>
+            <ul class="footer-list">
+              <li>
+                <a href="https://wa.me/8801865383565" target="_blank" rel="noopener noreferrer">
+                  WhatsApp: +880 1865-383565
+                </a>
+              </li>
+              <li>
+                <a href="mailto:littlebighelp28@gmail.com">littlebighelp28@gmail.com</a>
+              </li>
+              <li>
+                <a href="https://ig.me/m/littlebighelp28" target="_blank" rel="noopener noreferrer">
+                  Instagram: @littlebighelp28
+                </a>
+              </li>
+              <li>
+                <a href="https://m.me/61595733184255" target="_blank" rel="noopener noreferrer">
+                  Facebook Messenger
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p>&copy; <span id="current-year">2026</span> Allora. All rights reserved.</p>
+          <p class="footer-location">Sylhet, Bangladesh &middot; Digital Solutions Bangladesh-Wide</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Compact Floating WhatsApp Action -->
+    <a
+      href="https://wa.me/8801865383565?text=Hello%20Allora%2C%20I%20would%20like%20assistance."
+      class="floating-whatsapp"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Message Allora on WhatsApp"
+      title="Message Allora on WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+        <path d="M20.52 3.48A11.93 11.93 0 0 0 12.2 1C6.64 1 2.1 5.54 2.1 11.1c0 1.95.52 3.86 1.5 5.54L2 22l5.5-1.57a10.1 10.1 0 0 0 4.7 1.38h.01c5.56 0 10.1-4.54 10.1-10.1 0-2.7-1.05-5.24-2.79-7.23ZM12.2 18.28h-.01a8.38 8.38 0 0 1-4.27-1.17l-.31-.18-3.27.94.87-3.18-.2-.33A8.38 8.38 0 1 1 12.2 18.28Zm4.6-6.24c-.25-.13-1.47-.72-1.7-.81-.23-.08-.4-.13-.57.13-.17.25-.65.81-.8 1-.15.17-.3.19-.55.06-.25-.13-1.05-.39-2-1.25-.74-.66-1.24-1.47-1.39-1.72-.15-.25-.02-.39.11-.52.11-.11.25-.3.38-.45.13-.15.17-.26.25-.43.08-.17.04-.32-.02-.45-.06-.13-.57-1.37-.78-1.88-.21-.51-.42-.44-.57-.45h-.49c-.17 0-.45.06-.68.32-.23.25-.88.86-.88 2.11s.9 2.44.99 2.61c.09.17 1.75 2.63 4.22 3.63.59.25 1.04.4 1.4.5.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.16-.47-.29Z" />
+      </svg>
+    </a>
+
+    <script type="module" src="reviews.js"></script>
+  </body>
+</html>
